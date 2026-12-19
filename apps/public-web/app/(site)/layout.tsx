@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import "../voyage-home.css";
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
     return (

@@ -44,6 +44,15 @@ Purpose:
 - Blog pages based on local MDX content.
 - Admin screens for posts, events, collections.
 
+Approved brand voice for public-web (Domonkos's direction; apply to the homepage now, other pages in a later phase):
+
+- Core line: **VOYAGE. FOR THE FEW.** Never substitute “for the view.”
+- An aspirational, performance-driven athletic brand for those committed to excellence and continuous evolution; selective by mindset, not a claim about who may participate.
+- Voice: minimal, premium, intentional, quietly confident, uncompromising without arrogance or gratuitous aggression. Express discipline, sacrifice, progression, exceptional standards and the work behind results.
+- Avoid generic fitness motivation, beginner/recreational framing, feel-good lifestyle slogans and stereotypical hype.
+- Keep the homepage line **“There is more to find out.”** exactly; preserve the existing editorial visual identity, typography and animations while refining copy.
+- Blog, About, Collection and shop copy are outside the current homepage-only copy pass; revisit later rather than silently rewriting them.
+
 Stack:
 
 - Next.js `^16.1.4`
