@@ -1,31 +1,9 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import LoginForm from "./LoginForm";
+import "./login.css";
+import "./login-monochrome.css";
 
+export const dynamic = "force-dynamic";
 export default function LoginPage() {
-    const backend = process.env.BACKEND_URL;
-
-    if (!backend) {
-        return (
-            <div className="flex min-h-screen items-center justify-center px-6">
-                <div className="max-w-md rounded-2xl border border-black/10 p-8">
-                    <h1 className="text-xl font-bold">Login unavailable</h1>
-                    <p className="mt-3 text-sm leading-relaxed opacity-70">
-                        No backend is configured, so login can’t start. Set{" "}
-                        <code className="font-mono">BACKEND_URL</code> in{" "}
-                        <code className="font-mono">.env.local</code> and start the
-                        Spring backend (<code className="font-mono">workspace-api</code>).
-                    </p>
-                    <Link
-                        href="/"
-                        className="mt-6 inline-block text-sm font-semibold underline underline-offset-4"
-                    >
-                        ← Back to site
-                    </Link>
-                </div>
-            </div>
-        );
-    }
-
-    const returnTo = encodeURIComponent("http://localhost:3000/admin");
-    redirect(`${backend}/login-redirect?redirect=${returnTo}`);
+    return <div className="office-login"><div className="office-login-art"><Link href="/" className="office-login-brand">VOYAGE<span>®</span></Link><div><p className="office-kicker">THE WORKSPACE / 001</p><h1>Make room<br />for what’s <em>next.</em></h1><p>One place to shape the stories, moments and collections that move Voyage forward.</p></div><span className="office-login-foot">FOR THE FEW. BUILT TO MOVE.</span></div><div className="office-login-panel"><div className="office-login-card"><p className="office-kicker">VOYAGE / OFFICE</p><h2>Welcome back.</h2><p className="office-muted">Sign in with your existing workspace account.</p>{process.env.BACKEND_URL ? <LoginForm /> : <p role="alert" className="office-error">Login unavailable. Configure BACKEND_URL and start the workspace API.</p>}<Link className="office-return" href="/">← Back to Voyage</Link></div></div></div>;
 }

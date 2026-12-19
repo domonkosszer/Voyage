@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
 import { getEvent } from "@/lib/events";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export async function GET(
-    _req: Request,
+    req: Request,
     ctx: { params: Promise<{ id: string }> }
 ) {
+    const denied = await requireAdmin(req);
+    if (denied) return denied;
     try {
         const { id } = await ctx.params;
 

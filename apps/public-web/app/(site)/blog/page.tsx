@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { SiteNav } from "../../../components/shell/SiteNav";
 import { getAllPosts, type Post } from "@/lib/posts";
+export const dynamic = "force-dynamic";
 
 function imageSrc(p: Post): string | null {
     return p.meta.image
-        ? `/content/posts/${p.slug}/${p.meta.image.replace(/^\.\/+/, "")}`
+        ? `/api/blog/${p.slug}/cover`
         : null;
 }
 

@@ -1,45 +1,52 @@
 package com.voyage.workspace.auth;
 
+import java.util.List;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/admin/users")
 public class AdminUsersController {
+    private final UserManagementService service;
+    private final UserActivityRepository activity;
 
-    private final UserAccountRepository repo;
-    private final PasswordEncoder encoder;
-
-    public AdminUsersController(UserAccountRepository repo, PasswordEncoder encoder) {
-        this.repo = repo;
-        this.encoder = encoder;
+    public AdminUsersController(UserManagementService service, UserActivityRepository activity) {
+        this.service = service;
+        this.activity = activity;
     }
 
     public record CreateUserRequest(String username, String password, UserAccount.Role role) {}
+    public record UpdateUserRequest(UserAccount.Role role, Boolean active) {}
+    public record PasswordRequest(String currentPassword, String newPassword) {}
+
+    @GetMapping
+    public List<UserManagementService.UserView> list(Authentication actor) { return service.list(actor); }
+
+    @GetMapping("/{id}")
+    public UserManagementService.UserView get(@PathVariable Long id, Authentication actor) { return service.get(id, actor); }
+
+    @GetMapping("/activity")
+    public List<UserActivity> activity(Authentication actor) {
+        if (actor.getAuthorities().stream().noneMatch(a -> a.getAuthority().equals("ROLE_SUPER_ADMIN")))
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN);
+        return activity.findTop100ByOrderByOccurredAtDescIdDesc();
+    }
 
     @PostMapping
-    public ResponseEntity<?> create(@RequestBody CreateUserRequest req) {
-        if (req.username() == null || req.username().isBlank()) return ResponseEntity.badRequest().body("username required");
-        if (req.password() == null || req.password().length() < 6) return ResponseEntity.badRequest().body("password min 6 chars");
-        if (repo.findByUsername(req.username()).isPresent()) return ResponseEntity.badRequest().body("username exists");
+    public UserManagementService.UserView create(@RequestBody CreateUserRequest req, Authentication actor) {
+        return service.create(req.username(), req.password(), req.role(), actor);
+    }
 
-        UserAccount u = new UserAccount();
-        u.setUsername(req.username());
-        u.setPasswordHash(encoder.encode(req.password()));
-        u.setRole(req.role() == null ? UserAccount.Role.WORKER : req.role());
-        u.setActive(true);
-
-        repo.save(u);
-        return ResponseEntity.ok("created");
+    @PatchMapping("/{id}")
+    public UserManagementService.UserView update(@PathVariable Long id, @RequestBody UpdateUserRequest req, Authentication actor) {
+        return service.update(id, req.role(), req.active(), actor);
     }
 
     @PostMapping("/{id}/disable")
-    public ResponseEntity<?> disable(@PathVariable Long id) {
-        var u = repo.findById(id).orElse(null);
-        if (u == null) return ResponseEntity.badRequest().body("unknown id");
-        u.setActive(false);
-        repo.save(u);
-        return ResponseEntity.ok("disabled");
-    }
+    public UserManagementService.UserView disable(@PathVariable Long id, Authentication actor) { return service.disable(id, actor); }
+
+    /** DELETE is soft-delete: no account or credentials are removed. */
+    @DeleteMapping("/{id}")
+    public UserManagementService.UserView delete(@PathVariable Long id, Authentication actor) { return service.disable(id, actor); }
 }

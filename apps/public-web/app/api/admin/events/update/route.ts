@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { updateEvent } from "@/lib/events";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export async function POST(req: Request) {
+    const denied = await requireAdmin(req);
+    if (denied) return denied;
     try {
         const formData = await req.formData();
 

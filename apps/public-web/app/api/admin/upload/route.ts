@@ -2,24 +2,32 @@ import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 import sharp from "sharp";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
   try {
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
     const slug = formData.get("slug") as string | null;
     const type = formData.get("type") as string | null;
 
-      console.log("UPLOAD HIT");
-      console.log("Slug:", slug);
-
     if (!file || !slug || !type) {
       return NextResponse.json(
         { error: "File and slug are required" },
         { status: 400 }
       );
+    }
+
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ||
+        !fs.existsSync(path.join(process.cwd(), "public", "content", "collections", `${slug}.json`))) {
+      return NextResponse.json({ error: "Unknown collection" }, { status: 400 });
+    }
+    if (!(["hero", "editorial-a", "editorial-b"].includes(type) || /^product-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(type))) {
+      return NextResponse.json({ error: "Invalid upload type" }, { status: 400 });
     }
 
     if (!file.type.startsWith("image/")) {
@@ -56,7 +64,7 @@ export async function POST(req: Request) {
     let finalDir = uploadDir;
 
     if (type === "hero") {
-      filename = "hero-${Date.now()}.webp";
+      filename = `hero-${Date.now()}.webp`;
     } else if (type === "editorial-a") {
       filename = "editorial-a.webp";
     } else if (type === "editorial-b") {
@@ -76,9 +84,6 @@ export async function POST(req: Request) {
     }
 
     const filePath = path.join(finalDir, filename);
-
-      console.log("Upload Dir:", uploadDir)
-      console.log("File Path:", filePath)
 
     await sharp(buffer)
       .resize({

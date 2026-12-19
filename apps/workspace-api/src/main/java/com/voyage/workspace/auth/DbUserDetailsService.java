@@ -4,7 +4,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.*;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.util.ArrayList;
 
 @Service
 public class DbUserDetailsService implements UserDetailsService {
@@ -25,7 +25,9 @@ public class DbUserDetailsService implements UserDetailsService {
         }
 
         // Spring wants ROLE_ prefix for roles
-        var auth = List.of(new SimpleGrantedAuthority("ROLE_" + u.getRole().name()));
+        var auth = new ArrayList<SimpleGrantedAuthority>();
+        auth.add(new SimpleGrantedAuthority("ROLE_" + u.getRole().name()));
+        Permissions.forRole(u.getRole()).forEach(p -> auth.add(new SimpleGrantedAuthority(p)));
 
         return new org.springframework.security.core.userdetails.User(
                 u.getUsername(),

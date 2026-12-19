@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
+import { requireAdmin } from "@/lib/admin-auth";
 
 function sanitizeFileName(fileName: string) {
     return fileName
@@ -10,6 +11,8 @@ function sanitizeFileName(fileName: string) {
 }
 
 export async function POST(req: Request) {
+    const denied = await requireAdmin(req);
+    if (denied) return denied;
     try {
         const formData = await req.formData();
 

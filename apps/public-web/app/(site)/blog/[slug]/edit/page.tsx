@@ -1,4 +1,4 @@
-import EditPostClient from "./EditPostClient";
+import { redirect } from "next/navigation";
 
 type PageProps = {
     params: Promise<{
@@ -8,5 +8,5 @@ type PageProps = {
 
 export default async function EditPostPage({ params }: PageProps) {
     const { slug } = await params;
-    return <EditPostClient slug={slug} />;
+    redirect(`/admin/posts/${encodeURIComponent(slug)}/edit`);
 }

@@ -22,7 +22,7 @@ public class UserAccount {
     @Column(nullable = false)
     private boolean active = true;
 
-    public enum Role { ADMIN, WORKER }
+    public enum Role { SUPER_ADMIN, ADMIN, EDITOR, AUTHOR, VIEWER, WORKER }
 
     // getters/setters
     public Long getId() { return id; }

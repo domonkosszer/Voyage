@@ -8,22 +8,35 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
+import com.voyage.workspace.auth.CurrentUserFilter;
+import com.voyage.workspace.auth.UserAccountRepository;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 
 @Configuration
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, UserAccountRepository users) throws Exception {
+        http.addFilterBefore(new CurrentUserFilter(users), AuthorizationFilter.class);
 
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/health", "/error", "/login", "/login-redirect").permitAll()
-                .requestMatchers("/h2-console/**").permitAll()
+                .requestMatchers("/h2-console/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
 
                 // Admin-only user management
-                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/admin/users", "/api/admin/users/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/me").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/me/password").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/products/**", "/api/skus/**", "/api/inventory/**", "/api/orders/**").hasAuthority("content:read")
+                .requestMatchers(HttpMethod.POST, "/api/products/**", "/api/skus/**").hasAuthority("content:write")
+                .requestMatchers(HttpMethod.POST, "/api/inventory/**").hasAuthority("inventory:write")
+                .requestMatchers(HttpMethod.POST, "/api/orders/**").hasAuthority("orders:write")
+                .requestMatchers("/api/admin/**").denyAll()
 
                 // Everything else under /api requires login
-                .requestMatchers("/api/**").authenticated()
+                .requestMatchers("/api/**").denyAll()
 
                 // Workspace should not be public
                 .anyRequest().authenticated()
@@ -60,12 +73,11 @@ public class SecurityConfig {
 
         http.headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
 
-        // Dev/testing convenience: allow curl + UI without CSRF tokens
-        http.csrf(csrf -> csrf.ignoringRequestMatchers(
+        // Session-backed CSRF for all API mutations; /api/me exposes the token to same-origin clients.
+        http.csrf(csrf -> csrf.csrfTokenRepository(new HttpSessionCsrfTokenRepository()).ignoringRequestMatchers(
                 "/h2-console/**",
                 "/login",
-                "/logout",
-                "/api/**"
+                "/logout"
         ));
 
         return http.build();

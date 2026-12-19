@@ -1,4 +1,6 @@
-import { MDXRemote } from "next-mdx-remote/rsc";
+import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPostBySlug } from "@/lib/posts";
 import { SiteNav } from "@/components/shell/SiteNav";
@@ -8,6 +10,11 @@ type PageProps = {
     }>;
 };
 
+export const dynamic = "force-dynamic";
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+    const post = getPostBySlug((await params).slug);
+    return post ? { title: post.meta.seoTitle || post.meta.title, description: post.meta.seoDescription || post.meta.excerpt } : {};
+}
 export default async function BlogPostPage({ params }: PageProps) {
     const { slug } = await params;
 
@@ -51,7 +58,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                 </p>
 
                 <div className="article-body pt-[0px] sm:pt-[20px] max-w-none break-words">
-                    <MDXRemote source={content} />
+                    <Markdown remarkPlugins={[remarkGfm]} skipHtml>{content}</Markdown>
                 </div>
             </article>
         </>

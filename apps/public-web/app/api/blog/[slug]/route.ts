@@ -1,50 +1,24 @@
-import { NextRequest, NextResponse } from "next/server";
-import path from "path";
-import { readdir, readFile, rm } from "fs/promises";
-
-export const runtime = "nodejs"; // because you're using fs
-
-function postDir(slug: string) {
-    return path.join(process.cwd(), "public", "content", "posts", slug);
+import { NextResponse } from "next/server";
+import { authorizeArticles, canEditArticle } from "@/lib/admin-auth";
+import { readArticle, deleteArticle, validSlug } from "@/lib/posts-store";
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+type Ctx = { params: Promise<{ slug: string }> };
+export async function GET(req: Request, ctx: Ctx) {
+  const { slug } = await ctx.params;
+  if (!validSlug(slug)) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const post = readArticle(slug);
+  if (!post) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!post.meta.published) {
+    const auth = await authorizeArticles(req);
+    if (auth.denied) return auth.denied;
+    if (!canEditArticle(auth.actor, post)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+  return NextResponse.json(post, { headers: { "Cache-Control": "no-store" } });
 }
-
-async function latestPostFile(slug: string) {
-    const dir = postDir(slug);
-    const files = (await readdir(dir))
-        .filter((f) => f.endsWith(".mdx"))
-        .sort()
-        .reverse();
-
-    if (!files.length) throw new Error("No mdx file found");
-    return path.join(dir, files[0]);
-}
-
-// GET /api/blog/[slug] → fetch full post (meta + content)
-export async function GET(
-    _req: NextRequest,
-    ctx: { params: Promise<{ slug: string }> }
-) {
-    const { slug } = await ctx.params;
-
-    try {
-        const mdx = await readFile(await latestPostFile(slug), "utf8");
-        return NextResponse.json({ slug, mdx });
-    } catch {
-        return new NextResponse("Not found", { status: 404 });
-    }
-}
-
-// DELETE /api/blog/[slug] → delete post
-export async function DELETE(
-    _req: NextRequest,
-    ctx: { params: Promise<{ slug: string }> }
-) {
-    const { slug } = await ctx.params;
-
-    try {
-        await rm(postDir(slug), { recursive: true, force: true });
-        return NextResponse.json({ ok: true });
-    } catch {
-        return new NextResponse("Delete failed", { status: 500 });
-    }
+export async function DELETE(req: Request, ctx: Ctx) {
+  const auth = await authorizeArticles(req, "manage"); if (auth.denied) return auth.denied;
+  const { slug } = await ctx.params;
+  if (!validSlug(slug) || !readArticle(slug)) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  deleteArticle(slug); return NextResponse.json({ ok: true });
 }

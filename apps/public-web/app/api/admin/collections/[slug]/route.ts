@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
+import { requireAdmin } from "@/lib/admin-auth";
 
 function getCollectionPath(slug: string) {
   return path.join(
@@ -13,9 +14,11 @@ function getCollectionPath(slug: string) {
 }
 
 export async function GET(
-  _req: Request,
+  req: Request,
   context: { params: Promise<{ slug: string }> }
 ) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
   try {
     const { slug } = await context.params;
     const filePath = getCollectionPath(slug);
@@ -40,6 +43,8 @@ export async function PUT(
   req: Request,
   context: { params: Promise<{ slug: string }> }
 ) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
   try {
     const body = await req.json();
 
@@ -69,9 +74,11 @@ export async function PUT(
 }
 
 export async function DELETE(
-    _req: Request,
+    req: Request,
     context: { params: Promise<{ slug: string }> }
 ) {
+    const denied = await requireAdmin(req);
+    if (denied) return denied;
     try {
         const { slug } = await context.params;
         const filePath = getCollectionPath(slug);

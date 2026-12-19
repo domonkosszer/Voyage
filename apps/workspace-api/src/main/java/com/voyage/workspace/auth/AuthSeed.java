@@ -19,10 +19,13 @@ public class AuthSeed implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
+        // Development-only bootstrap must be explicitly requested; never create a known-password account.
+        String password = System.getenv("VOYAGE_DEV_ADMIN_PASSWORD");
+        if (password == null || password.length() < 12) return;
         repo.findByUsername("admin").orElseGet(() -> {
             UserAccount u = new UserAccount();
             u.setUsername("admin");
-            u.setPasswordHash(encoder.encode("admin123!"));
+            u.setPasswordHash(encoder.encode(password));
             u.setRole(UserAccount.Role.ADMIN);
             u.setActive(true);
             return repo.save(u);

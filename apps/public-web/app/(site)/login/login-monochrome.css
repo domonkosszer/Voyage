@@ -1,0 +1,11 @@
+.office-login { background: #f7f6f3; color: #1c1c1b; }
+.office-login-art { background: #1b1b1b; color: #f5f4f0; }
+.office-login-art h1 em { color: #c9c8c2; }
+.office-login-art p:not(.office-kicker) { color: #d3d2ce; }
+.office-muted, .office-return { color: #60605d; }
+.office-form input { border-color: #c9c9c4; color: #191919; }
+.office-form input:focus-visible { border-color: #333; box-shadow: 0 0 0 3px #d5d5d1; }
+.office-form button { background: #222; transition: background .2s ease, transform .2s ease; }
+.office-form button:hover:not(:disabled) { background: #414141; }
+.office-form button:focus-visible, .office-return:focus-visible { outline: 2px solid #888; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .office-form button { transition: none; } }
