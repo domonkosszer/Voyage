@@ -1,9 +1,9 @@
-import Markdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPostBySlug } from "@/lib/posts";
 import { SiteNav } from "@/components/shell/SiteNav";
+import { ArticleContent } from "@/components/blog/ArticleContent";
+import { FitTitle } from "@/components/blog/FitTitle";
 type PageProps = {
     params: Promise<{
         slug: string;
@@ -33,32 +33,27 @@ export default async function BlogPostPage({ params }: PageProps) {
 
             {/* FIXED TITLE */}
             <div className="fixed top-0 inset-x-0 z-30 pointer-events-none">
-                <div className="mx-auto max-w-6xl pt-16 px-4 sm:px-8 sm:pt-13">
-                    <h1
-                        className={
-                            `text-center font-bold leading-none ${titleTracking} ` +
-                            "break-words [text-wrap:balance] " +
-                            "text-[clamp(44px,9vw,120px)]"
-                        }
-                    >
-                        {meta.title}
-                    </h1>
+                <div className="mx-auto max-w-6xl pt-16 px-4 sm:px-8 sm:pt-14">
+                    <FitTitle
+                        title={meta.title}
+                        className={`text-center font-bold leading-none ${titleTracking}`}
+                    />
                 </div>
             </div>
 
             {/* FIXED BLUR LAYER */}
             <div
-                className="fixed top-0 inset-x-0 h-[110px] sm:h-[180px] z-10 pointer-events-none bg-white/80 backdrop-blur-md"
+                className="fixed top-0 inset-x-0 h-[116px] sm:h-[180px] z-10 pointer-events-none bg-white/80 backdrop-blur-md"
             />
 
             {/* CONTENT */}
-            <article className="mx-auto max-w-3xl px-4 sm:px-8 pt-[120px] sm:pt-[160px] pb-[60px] sm:pb-[10px]">
+            <article className="mx-auto max-w-3xl px-4 sm:px-8 pt-[128px] sm:pt-[185px] pb-[60px] sm:pb-[10px]">
                 <p className="text-sm text-gray-500 mb-[60px] sm:mb-[80px] text-center">
                     {meta.date}
                 </p>
 
-                <div className="article-body pt-[0px] sm:pt-[20px] max-w-none break-words">
-                    <Markdown remarkPlugins={[remarkGfm]} skipHtml>{content}</Markdown>
+                <div className="pt-[0px] sm:pt-[20px] max-w-none break-words">
+                    <ArticleContent content={content} />
                 </div>
             </article>
         </>
