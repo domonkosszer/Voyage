@@ -27,6 +27,18 @@ public class CurrentUserFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getPrincipal())) {
+            // Local dev sessions are backed by an environment variable, not an account row.
+            if (auth.getPrincipal() instanceof DevLoginUser) {
+                // DB-backed account management and password changes are not meaningful here.
+                String path = request.getRequestURI();
+                if (path.equals("/api/me/password") || path.equals("/api/admin/users")
+                        || path.startsWith("/api/admin/users/")) {
+                    response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                    return;
+                }
+                chain.doFilter(request, response);
+                return;
+            }
             var user = users.findByUsername(auth.getName());
             if (user.isEmpty() || !user.get().isActive()) {
                 SecurityContextHolder.clearContext();

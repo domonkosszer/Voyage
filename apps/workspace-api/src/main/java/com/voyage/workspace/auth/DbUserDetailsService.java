@@ -3,10 +3,12 @@ package com.voyage.workspace.auth;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.*;
 import org.springframework.stereotype.Service;
+import org.springframework.context.annotation.Profile;
 
 import java.util.ArrayList;
 
 @Service
+@Profile("!dev")
 public class DbUserDetailsService implements UserDetailsService {
 
     private final UserAccountRepository repo;

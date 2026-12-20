@@ -6,7 +6,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
-@Profile("dev")
+@Profile("dev-db-seed")
 public class AuthSeed implements CommandLineRunner {
 
     private final UserAccountRepository repo;
