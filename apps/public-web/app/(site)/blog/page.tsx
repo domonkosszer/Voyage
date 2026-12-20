@@ -50,9 +50,6 @@ function FeaturedPost({ post }: { post: Post }) {
 
                 <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold tracking-[0.2em] uppercase">
                     Read story
-                    <span className="transition-transform duration-300 group-hover:translate-x-1">
-                        →
-                    </span>
                 </span>
             </div>
         </Link>
@@ -100,7 +97,7 @@ function PostCard({ post }: { post: Post }) {
                 )}
 
                 <span className="mt-3 inline-flex items-center gap-1 text-[12px] font-semibold uppercase tracking-[0.2em] opacity-0 transition-opacity duration-300 group-hover:opacity-70">
-                    Read <span className="transition-transform duration-300 group-hover:translate-x-0.5">→</span>
+                    Read
                 </span>
             </div>
         </article>

@@ -22,7 +22,7 @@ export default function InProgressPage() {
         {threads.map((thread) => <section key={thread.number} className="voyage-progress__entry"><span>{thread.number}</span><h2>{thread.title}</h2><p>{thread.copy}</p></section>)}
       </div>
       <p className="voyage-progress__outro">The process is the point.</p>
-      <Link className="voyage-text-link" href="/blog">READ THE STORIES <span aria-hidden="true">↗</span></Link>
+      <Link className="voyage-text-link" href="/blog">READ THE STORIES</Link>
     </main>
   </>;
 }

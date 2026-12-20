@@ -28,11 +28,11 @@ export function PaceTrack() {
           <div className="pace-instrument__center"><span>VOYAGE / MOVEMENT STUDY</span><strong>{PACES[pace].label}</strong><span>THE WORK CONTINUES</span></div>
         </div>
         <div className="pace-instrument__controls">
-          <p>No final form.<br /><em>Only the next standard.</em></p>
+          <p><em>Only the next standard.</em></p>
           <div className="pace-instrument__settings" aria-label="Track pace">
             {PACES.map((item, index) => <button type="button" key={item.label} className={pace === index ? "is-active" : ""} aria-pressed={pace === index} onClick={() => setPace(index)}>{item.label}</button>)}
           </div>
-          <button type="button" className="pace-instrument__toggle" onClick={() => setRunning((value) => !value)} aria-label={running ? "Pause track marker" : "Start track marker"}>{running ? "PAUSE THE LAP" : "START A LAP"}<span aria-hidden="true">↗</span></button>
+          <button type="button" className="pace-instrument__toggle" onClick={() => setRunning((value) => !value)} aria-label={running ? "Pause track marker" : "Start track marker"}>{running ? "PAUSE THE LAP" : "START A LAP"}</button>
         </div>
       </div>
       <p className="pace-instrument__note">Progress is earned in repetition.</p>

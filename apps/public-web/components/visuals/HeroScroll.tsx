@@ -37,17 +37,23 @@ export function HeroScroll() {
   return (
     <section ref={sectionRef} className="voyage-hero" aria-label="Voyage introduction">
       <div className="voyage-hero__stage">
-        <div className="voyage-hero__topline"><span>VOYAGE SPORTS CLUB</span><span>THE PURSUIT OF EXCELLENCE</span></div>
+        <div className="voyage-hero__topline">
+          <span>VOYAGE SPORTS CLUB</span>
+          <nav className="voyage-hero__nav" aria-label="Main navigation">
+            <Link href="/about">About</Link>
+            <Link href="/blog">Blog</Link>
+            <Link href="/collection/drop-01">Collection</Link>
+            <Link href="/in-progress">In Progress</Link>
+          </nav>
+          <span>THE PURSUIT OF EXCELLENCE</span>
+        </div>
         <div className="voyage-hero__composition">
-          <div className="voyage-hero__view" aria-hidden="true"><span>FOR THE</span><span>FEW.</span></div>
-          <h1 className="voyage-hero__wordmark">VOYAGE.<span className="sr-only"> For the few.</span></h1>
+          <div className="voyage-hero__view" aria-hidden="true"><span>for the</span><span>few.</span></div>
+          <h1 className="voyage-hero__wordmark">VOYAGE.<span className="sr-only"> for the few.</span></h1>
           <div className="voyage-hero__rule" aria-hidden="true" />
         </div>
         <p className="voyage-hero__caption">Excellence is the standard.</p>
-        <div className="voyage-hero__bottomline"><span>DISCIPLINE · PROGRESSION · EXCELLENCE</span><a href="#discover">SCROLL TO EXPLORE <span aria-hidden="true">↓</span></a></div>
-        <nav className="voyage-hero__nav" aria-label="Main navigation">
-          <Link href="/about">About</Link><Link href="/blog">Blog</Link><Link href="/collection/drop-01">Collection</Link><Link href="/in-progress">In Progress</Link>
-        </nav>
+        <div className="voyage-hero__bottomline"><span>DISCIPLINE · PROGRESSION · EXCELLENCE</span></div>
       </div>
     </section>
   );
