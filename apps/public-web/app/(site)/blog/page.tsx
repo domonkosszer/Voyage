@@ -151,7 +151,7 @@ export default async function BlogIndexPage() {
                 <div className="mx-auto w-full max-w-6xl mt-[110px]">
                     {posts.length === 0 && (
                         <p className="py-24 text-center opacity-50 tracking-[0.15em] italic">
-                            No stories yet — the journey starts soon.
+                            No stories yet. The journey starts soon.
                         </p>
                     )}
 

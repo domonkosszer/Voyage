@@ -29,7 +29,7 @@ export function SiteNav() {
             <nav className="flex h-full items-center justify-between gap-2 px-4 md:px-12">
                 <Link
                     href="/"
-                    aria-label="VOYAGE — home"
+                    aria-label="VOYAGE home"
                     className="text-[15px] font-semibold tracking-[0.3em] opacity-70 transition hover:opacity-100"
                 >
                     <span className="hidden md:inline">VOYAGE</span><span className="md:hidden">V.</span>

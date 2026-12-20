@@ -17,16 +17,16 @@ export default function AboutPage() {
                 </div>
                     {/* Content */}
                     <div className="fixed top-[135px] bottom-[90px] left-[30px] right-[30px] md:left-[130px] md:right-[130px] overflow-y-auto no-scrollbar pointer-events-auto">
-                        <div className="relative z-10 mx-auto mt-[50px] max-w-3xl px-[60px] text-center">
-                            <h1 className="mb-[12px] text-[35px] md:text-[40px] font-bold tracking-tight">
+                        <div className="relative z-10 mx-auto mt-[50px] max-w-3xl px-[60px] text-center font-[Georgia,serif]">
+                            <h1 className="mb-[12px] text-[35px] md:text-[40px] font-normal tracking-[-0.04em]">
                             Who Are We?
                         </h1>
 
                             <p className="mx-auto mb-[64px] max-w-[520px] text-[16px] leading-[1.6] opacity-80">
-                                We’re a community built around sport, the outdoors and good energy — creating sessions, events and stories.
+                                We’re a community built around sport, the outdoors and good energy, creating sessions, events and stories.
                             </p>
 
-                            <h2 className="mb-[12px] text-[28px] md:text-[32px] font-medium tracking-tight">
+                            <h2 className="mb-[12px] text-[28px] md:text-[32px] font-normal tracking-[-0.03em]">
                                 What Do We Do?
                             </h2>
 
@@ -34,7 +34,7 @@ export default function AboutPage() {
                                 A mixture of design, lifestyle, movement and brand culture.
                             </p>
 
-                            <h2 className="mb-[12px] text-[28px] md:text-[32px] font-medium tracking-tight">
+                            <h2 className="mb-[12px] text-[28px] md:text-[32px] font-normal tracking-[-0.03em]">
                                 Should You Join?
                             </h2>
 
@@ -44,7 +44,7 @@ export default function AboutPage() {
                                 stick to your old shit
                             </p>
 
-                            <h2 className="mt-[72px] mb-[12px] text-[28px] md:text-[32px] font-medium tracking-tight">
+                            <h2 className="mt-[72px] mb-[12px] text-[28px] md:text-[32px] font-normal tracking-[-0.03em]">
                                 Events & Shit
                             </h2>
 
@@ -56,7 +56,7 @@ export default function AboutPage() {
 
                             <Link href="/blog"
                                   className="inline-block">
-                                <h2 className="mb-[20px] text-[28px] md:text-[32px] font-medium tracking-tight">
+                                <h2 className="mb-[20px] text-[28px] md:text-[32px] font-normal tracking-[-0.03em]">
                                     Blog
                                 </h2>
                             </Link>
@@ -64,7 +64,7 @@ export default function AboutPage() {
                                 Stay Up to date. There is more to find out.
                             </p>
 
-                            <h2 className="mb-[20px] text-[28px] md:text-[32px] font-medium tracking-tight">
+                            <h2 className="mb-[20px] text-[28px] md:text-[32px] font-normal tracking-[-0.03em]">
                                 Socials
                             </h2>
 
