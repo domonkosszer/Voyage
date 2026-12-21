@@ -744,25 +744,36 @@ body:has(.voyage-reel dialog[open]) {
 
 .voyage-reel .snap {
   position: absolute;
-  background: #fffefa;
-  padding: 0.8%;
-  box-shadow: 0 1px 2px #160c0726, 0 6px 12px #160c0714, 0 20px 34px -15px #27190945;
-  transition: box-shadow 0.3s, scale 0.25s;
+  background: transparent;
+  padding: 0;
+  transition: scale 0.25s;
   touch-action: none;
-  color: #181714;
+  color: #141412;
   cursor: grab;
   transform-origin: center;
   will-change: transform;
+  overflow: visible;
 }
 
 .voyage-reel .snap:active {
   cursor: grabbing;
 }
 
-.voyage-reel .snap:hover,
-.voyage-reel .snap:focus-visible,
-.voyage-reel .snap.held {
-  box-shadow: 0 1px 4px #160c0730, 0 9px 16px #160c071c, 0 26px 49px -12px #27190949;
+.voyage-reel .snap-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  background: #141412;
+  padding: 4px;
+  border-radius: 3px 5px 4px 6px / 5px 3px 6px 4px;
+  box-shadow: 0 3px 8px rgba(18, 16, 12, 0.16), 0 18px 30px -14px rgba(18, 16, 12, 0.34);
+  transition: box-shadow 0.3s;
+}
+
+.voyage-reel .snap:hover .snap-frame,
+.voyage-reel .snap:focus-visible .snap-frame,
+.voyage-reel .snap.held .snap-frame {
+  box-shadow: 0 5px 12px rgba(18, 16, 12, 0.22), 0 26px 46px -12px rgba(18, 16, 12, 0.42);
 }
 
 .voyage-reel .snap.held {
@@ -775,20 +786,62 @@ body:has(.voyage-reel dialog[open]) {
   aspect-ratio: 1.34;
   object-fit: cover;
   pointer-events: none;
+  border-radius: 1px;
 }
 
-.voyage-reel .snap div {
+.voyage-reel .snap-marker {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  color: #121210;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35));
+}
+
+.voyage-reel .snap-postit {
+  position: relative;
+  z-index: 2;
+  margin: -14% auto 0;
+  width: 84%;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  font: 600 clamp(13px, min(1.7vw, 2.7svh), 36px)/1.2 'Bradley Hand', 'Segoe Print', cursive;
+  gap: 0.6em;
+  padding: 0.62em 0.78em 0.56em;
+  background: linear-gradient(168deg, #fcf299 0%, #f5e26b 68%, #ebd352 100%);
+  color: #141412;
+  font: 400 clamp(14px, min(1.65vw, 2.45svh), 30px)/1.18 'Gilda Display', Georgia, serif;
   letter-spacing: -0.015em;
-  padding: 0.6em 0.2em 0.26em;
+  text-align: left;
+  border-radius: 1px 2px 3px 1px;
+  transform: rotate(var(--note-tilt, -2deg));
+  box-shadow: 0 2px 4px rgba(18, 15, 6, 0.16), 2px 9px 14px -5px rgba(18, 15, 6, 0.26);
+  transition: transform 0.25s, box-shadow 0.25s;
 }
 
-.voyage-reel .snap small {
-  font: 500 0.58em var(--mono);
-  letter-spacing: 0.03em;
+.voyage-reel .snap-postit::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22%;
+  background: linear-gradient(180deg, rgba(160, 134, 24, 0.14), transparent);
+  pointer-events: none;
+}
+
+.voyage-reel .snap:hover .snap-postit,
+.voyage-reel .snap.held .snap-postit {
+  transform: rotate(calc(var(--note-tilt, -2deg) * 0.6)) translateY(-2px);
+  box-shadow: 0 4px 8px rgba(18, 15, 6, 0.2), 3px 13px 18px -5px rgba(18, 15, 6, 0.32);
+}
+
+.voyage-reel .snap-postit small {
+  font: 500 0.56em var(--mono);
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+  flex-shrink: 0;
 }
 
 .voyage-reel.negative .snap img,
@@ -796,9 +849,17 @@ body:has(.voyage-reel dialog[open]) {
   filter: invert(1);
 }
 
-.voyage-reel.negative .snap {
-  background: #292929;
-  color: white;
+.voyage-reel.negative .snap-frame {
+  background: #faf9f2;
+}
+
+.voyage-reel.negative .snap-marker {
+  color: #faf9f2;
+}
+
+.voyage-reel.negative .snap-postit {
+  background: linear-gradient(168deg, #ffe066 0%, #f5ca3b 72%, #e2b528 100%);
+  color: #141412;
 }
 
 @media (max-aspect-ratio: 1/1) {
@@ -818,9 +879,8 @@ body:has(.voyage-reel dialog[open]) {
   .voyage-reel .vr-invert { width: 8vw; }
   .voyage-reel .modes { gap: 2.55vw; }
   .voyage-reel .vr-grip { left: 76%; top: 72%; }
-  .voyage-reel .snap { padding: 1.3%; }
   .voyage-reel .snap img { aspect-ratio: 1.04; }
-  .voyage-reel .snap div { font-size: 3.3vw; }
+  .voyage-reel .snap-postit { font-size: 3.1vw; }
 }
 
 @media (max-width: 740px) {
@@ -886,7 +946,7 @@ body:has(.voyage-reel dialog[open]) {
   .voyage-reel .modes svg { width: 1.29em; height: 1.29em; }
   .voyage-reel .vr-shuffle { font-size: 14px; }
   .voyage-reel .snap img { aspect-ratio: 0.86; }
-  .voyage-reel .snap div { padding: 0.75em 0.09em 0.4em; }
+  .voyage-reel .snap-postit { padding: 0.55em 0.6em; width: 90%; }
 }
 
 @media (max-aspect-ratio: 1/1) and (min-width: 741px) {
@@ -932,7 +992,7 @@ body:has(.voyage-reel dialog[open]) {
   .voyage-reel .vr-grip { width: 48px; font-size: 8px; }
   .voyage-reel .vr-desk { padding-bottom: 1svh; }
   .voyage-reel .vr-shuffle { padding: 5px; font-size: 12px; }
-  .voyage-reel .snap div { font-size: 2.9svh; }
+  .voyage-reel .snap-postit { font-size: 2.7svh; }
   .voyage-reel .snap img { aspect-ratio: 1.45; }
   .voyage-reel .quote { font-size: 8svh; }
   .voyage-reel h2 { font-size: 5.5svh; }

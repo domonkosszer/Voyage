@@ -863,20 +863,60 @@ export function BlogReelExperience({ stories }: { stories: ReelStory[] }) {
       let width = 1;
       let height = 1;
 
+      const noteTilts = [-2.4, 2.1, -1.7, 2.5];
       const cards = cardPhotos.map((src, i) => {
         const el = document.createElement("button");
         el.type = "button";
         el.className = "snap";
+        el.style.setProperty("--note-tilt", `${noteTilts[i % noteTilts.length]}deg`);
+
+        const frame = document.createElement("span");
+        frame.className = "snap-frame";
         const img = document.createElement("img");
         img.alt = "";
         img.draggable = false;
         img.src = src;
+
+        // Hand-drawn thick black felt-tip (Edding) border SVG overlay
+        const svgNS = "http://www.w3.org/2000/svg";
+        const marker = document.createElementNS(svgNS, "svg");
+        marker.setAttribute("class", "snap-marker");
+        marker.setAttribute("viewBox", "0 0 300 225");
+        marker.setAttribute("preserveAspectRatio", "none");
+        marker.setAttribute("aria-hidden", "true");
+        const p1 = document.createElementNS(svgNS, "path");
+        p1.setAttribute(
+          "d",
+          "M 5 8 C 82 3, 218 4, 294 6 C 297 74, 296 152, 293 218 C 216 222, 86 220, 6 219 C 3 151, 4 74, 6 6"
+        );
+        p1.setAttribute("fill", "none");
+        p1.setAttribute("stroke", "currentColor");
+        p1.setAttribute("stroke-width", "10");
+        p1.setAttribute("stroke-linecap", "round");
+        p1.setAttribute("stroke-linejoin", "round");
+        const p2 = document.createElementNS(svgNS, "path");
+        p2.setAttribute(
+          "d",
+          "M 9 5 C 108 7, 206 5, 296 9 C 294 84, 297 148, 295 220 C 204 218, 92 222, 4 216 C 6 144, 3 82, 8 10"
+        );
+        p2.setAttribute("fill", "none");
+        p2.setAttribute("stroke", "currentColor");
+        p2.setAttribute("stroke-width", "4.5");
+        p2.setAttribute("stroke-linecap", "round");
+        p2.setAttribute("stroke-linejoin", "round");
+        p2.setAttribute("opacity", "0.85");
+        marker.append(p1, p2);
+        frame.append(img, marker);
+
         const label = document.createElement("div");
-        label.append(document.createTextNode(stories[i].polaroidTitle));
+        label.className = "snap-postit";
+        const titleSpan = document.createElement("span");
+        titleSpan.textContent = stories[i].polaroidTitle;
         const small = document.createElement("small");
         small.textContent = num(i + 1);
-        label.append(small);
-        el.append(img, label);
+        label.append(titleSpan, small);
+
+        el.append(frame, label);
         surfaceEl.append(el);
 
         const card = { el, i, x: 0.5, y: 0.5, vx: 0, vy: 0, rotation: 0, spin: 0 };
@@ -1015,7 +1055,7 @@ export function BlogReelExperience({ stories }: { stories: ReelStory[] }) {
           const el = c.el;
           const [x, y, angle, size] = layout[j];
           const old = el.style.transform;
-          el.style.width = Math.min(width * size, height * (narrow ? 0.41 : 0.8)) + "px";
+          el.style.width = Math.min(width * size, height * (narrow ? 0.36 : 0.68)) + "px";
           el.style.zIndex = String(++z);
           Object.assign(c, { x, y, rotation: angle + Math.random() * 5 - 2.5, vx: 0, vy: 0, spin: 0 });
           place(c);
