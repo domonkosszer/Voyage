@@ -1,0 +1,946 @@
+/* Exact styling from VOYAGE Blog Reel prototype, cleanly scoped to .voyage-reel */
+html:has(.voyage-reel),
+body:has(.voyage-reel) {
+  overflow-x: clip;
+  height: auto;
+  background: #f8f8f5;
+  transition: background 0.45s;
+}
+
+body:has(.voyage-reel.negative),
+html:has(.voyage-reel.negative) {
+  background: #121212;
+}
+
+body:has(.voyage-reel dialog[open]) {
+  overflow: hidden;
+}
+
+.voyage-reel {
+  --ink: #121211;
+  --paper: #f8f8f5;
+  --blue: #193bff;
+  --pad: 3.6vw;
+  --line: #1515123d;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+
+  margin: -24px -24px;
+  min-height: 100svh;
+  color: var(--ink);
+  background: var(--paper);
+  font: 500 16px/1 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  transition: background 0.45s, color 0.45s;
+}
+
+@media (min-width: 768px) {
+  .voyage-reel {
+    margin: -40px -48px;
+  }
+}
+
+.voyage-reel.negative {
+  --ink: #faf9f2;
+  --paper: #121212;
+  --blue: #ffca39;
+  --line: #ffffff66;
+}
+
+.voyage-reel *,
+.voyage-reel *::before,
+.voyage-reel *::after {
+  box-sizing: border-box;
+}
+
+.voyage-reel button,
+.voyage-reel a {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.voyage-reel button {
+  appearance: none;
+  font: inherit;
+  background: none;
+  padding: 0;
+  border: 0;
+  letter-spacing: inherit;
+}
+
+.voyage-reel :focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 5px;
+}
+
+.voyage-reel svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.voyage-reel [hidden] {
+  display: none !important;
+}
+
+.voyage-reel header {
+  height: clamp(64px, 9svh, 98px);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin: 0 var(--pad);
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  z-index: 3;
+}
+
+.voyage-reel .brand {
+  font-size: clamp(22px, 1.94vw, 42px);
+  font-weight: 750;
+  display: flex;
+  align-items: center;
+  letter-spacing: -0.07em;
+  width: fit-content;
+}
+
+.voyage-reel h1 span {
+  margin-left: 0.025em;
+}
+
+.voyage-reel .brand svg {
+  height: 1.26em;
+  width: 1.26em;
+  margin-right: 0.28em;
+  transition: transform 0.85s cubic-bezier(0.15, 0.88, 0.25, 1);
+}
+
+.voyage-reel .brand:hover svg {
+  transform: rotate(180deg);
+  color: var(--blue);
+}
+
+.voyage-reel nav {
+  display: flex;
+  gap: 3.3vw;
+  font-size: clamp(14px, 1.12vw, 22px);
+  letter-spacing: -0.025em;
+}
+
+.voyage-reel nav a {
+  position: relative;
+  padding: 0.7em 0;
+}
+
+.voyage-reel nav a:before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 0.24em);
+  left: -0.87em;
+  width: 0.47em;
+  height: 0.47em;
+  background: var(--blue);
+  border-radius: 100%;
+  transform: scale(0);
+  transition: transform 0.24s;
+}
+
+.voyage-reel nav a:hover:before,
+.voyage-reel nav [aria-current]:before {
+  transform: scale(1);
+}
+
+.voyage-reel nav a:hover,
+.voyage-reel .vr-sound:hover,
+.voyage-reel .modes button:hover {
+  color: var(--blue);
+}
+
+.voyage-reel .vr-sound {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  justify-self: end;
+  font-size: clamp(13px, 1vw, 20px);
+  padding: 12px 0;
+  letter-spacing: -0.02em;
+}
+
+.voyage-reel .meter {
+  display: flex;
+  height: 1.3em;
+  gap: 2px;
+  align-items: center;
+}
+
+.voyage-reel .meter i {
+  background: currentColor;
+  width: 2px;
+  height: 24%;
+}
+
+.voyage-reel .meter i:nth-child(even) {
+  height: 65%;
+  animation-delay: -0.43s !important;
+}
+
+.voyage-reel .meter i:nth-child(3) {
+  height: 98%;
+  animation-delay: -0.21s !important;
+}
+
+.voyage-reel .meter i:nth-child(5) {
+  height: 43%;
+  animation-delay: -0.12s !important;
+}
+
+.voyage-reel .vr-sound[aria-pressed='true'] .meter i {
+  animation: vr-beat 0.52s ease-in-out infinite alternate;
+  background: var(--blue);
+}
+
+@keyframes vr-beat {
+  0% { height: 12%; }
+  100% { height: 100%; }
+}
+
+.voyage-reel main {
+  display: flex;
+  flex-direction: column;
+  height: calc(100svh - clamp(64px, 9svh, 98px));
+  min-height: 510px;
+}
+
+.voyage-reel.index-open main {
+  height: auto;
+  min-height: calc(100svh - clamp(64px, 9svh, 98px));
+}
+
+.voyage-reel .mast {
+  display: flex;
+  position: relative;
+  align-items: flex-start;
+  margin: 0 var(--pad);
+  padding-top: 4.7svh;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.voyage-reel .mast button {
+  pointer-events: auto;
+}
+
+.voyage-reel h1 {
+  font-size: min(14.2vw, 22svh);
+  font-weight: 700;
+  margin: 0 0 0 -0.063em;
+  line-height: 0.75;
+  letter-spacing: -0.065em;
+}
+
+.voyage-reel .vr-invert {
+  width: min(5.5vw, 8.5svh);
+  aspect-ratio: 1;
+  margin: -0.7svh 0 0 1.5vw;
+  color: var(--blue);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.voyage-reel .vr-invert:hover {
+  transform: rotate(100deg) scale(1.12);
+}
+
+.voyage-reel .vr-invert[aria-pressed='true'] {
+  transform: rotate(315deg);
+}
+
+.voyage-reel .modes {
+  margin-left: auto;
+  display: flex;
+  gap: 2vw;
+  align-self: center;
+}
+
+.voyage-reel .modes button {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  padding-block: 12px;
+  font-size: clamp(16px, 1.32vw, 26px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+
+.voyage-reel .modes svg {
+  width: 1.12em;
+  height: 1.12em;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+}
+
+.voyage-reel .modes [aria-pressed='true'] {
+  color: var(--blue);
+}
+
+.voyage-reel .vr-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.voyage-reel .vr-film {
+  position: absolute;
+  top: -12%;
+  height: 124%;
+  width: 100%;
+  left: 0;
+  cursor: grab;
+}
+
+.voyage-reel .vr-film:active {
+  cursor: grabbing;
+}
+
+.voyage-reel .shadow {
+  position: absolute;
+  bottom: 2%;
+  left: 6%;
+  width: 88%;
+  height: 10%;
+  background: radial-gradient(closest-side, #30261933, transparent);
+  filter: blur(14px);
+  transform: rotate(-2deg);
+  pointer-events: none;
+}
+
+.voyage-reel .vr-grip {
+  position: absolute;
+  left: 63%;
+  top: 61%;
+  border-radius: 50%;
+  background: var(--blue);
+  color: white;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.55em;
+  width: clamp(78px, 6.8vw, 130px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  font: 600 clamp(11px, 0.88vw, 16px)/1 var(--mono);
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  pointer-events: none;
+  transition: opacity 0.25s, scale 0.25s;
+  transform-origin: top left;
+}
+
+.voyage-reel.negative .vr-grip {
+  color: #141414;
+}
+
+.voyage-reel .vr-grip svg {
+  width: 55%;
+  height: auto;
+}
+
+.voyage-reel .vr-grip.hide {
+  opacity: 0;
+  scale: 0.25;
+}
+
+.voyage-reel .vr-info {
+  margin: 0 var(--pad);
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 0.65fr;
+  align-items: center;
+  padding: 3.2svh 0 5svh;
+  position: relative;
+  z-index: 2;
+}
+
+.voyage-reel .meta {
+  display: flex;
+  gap: 1.25em;
+  align-items: center;
+  font: 500 clamp(11px, 0.9vw, 16px)/1.2 var(--mono);
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.voyage-reel .meta i {
+  height: 1px;
+  background: currentColor;
+  width: 3em;
+}
+
+.voyage-reel .vr-count {
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.voyage-reel .title,
+.voyage-reel h2 {
+  display: flex;
+  gap: 0.38em;
+  align-items: center;
+  font-size: min(3.55vw, 5.75svh);
+  font-weight: 600;
+  letter-spacing: -0.052em;
+  line-height: 1.08;
+  margin: 0.26em 0 0.15em;
+  text-align: left;
+}
+
+.voyage-reel .title svg,
+.voyage-reel .vr-read svg,
+.voyage-reel .entry > svg {
+  width: 0.9em;
+  height: 0.9em;
+  transform: rotate(-45deg);
+  transition: transform 0.25s;
+  flex-shrink: 0;
+}
+
+.voyage-reel .title:hover,
+.voyage-reel .vr-read:hover {
+  color: var(--blue);
+}
+
+.voyage-reel .title:hover svg,
+.voyage-reel .vr-read:hover svg,
+.voyage-reel .entry:hover > svg {
+  transform: translate(0.08em, -0.08em) rotate(-45deg);
+}
+
+.voyage-reel .vr-caption p {
+  margin: 0;
+  font: italic clamp(16px, 1.38vw, 28px)/1.3 Georgia, serif;
+  letter-spacing: -0.025em;
+}
+
+.voyage-reel .steps {
+  display: flex;
+  gap: 12px;
+  justify-self: end;
+}
+
+.voyage-reel .steps button,
+.voyage-reel .vr-close {
+  display: grid;
+  place-items: center;
+  border: 1.3px solid currentColor;
+  width: clamp(53px, 4.7vw, 100px);
+  aspect-ratio: 1;
+  border-radius: 100%;
+  transition: background 0.25s, color 0.25s, transform 0.25s;
+}
+
+.voyage-reel .steps svg,
+.voyage-reel .vr-close svg {
+  width: 52%;
+  height: 52%;
+}
+
+.voyage-reel .prev svg {
+  transform: rotate(180deg);
+}
+
+.voyage-reel .steps button:hover,
+.voyage-reel .vr-close:hover {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.voyage-reel dialog .steps button:hover,
+.voyage-reel dialog .vr-close:hover {
+  background: #ffffff;
+  color: #121212;
+  border-color: #ffffff;
+}
+
+.voyage-reel .steps button:active {
+  transform: scale(0.88);
+}
+
+.voyage-reel .vr-scale {
+  display: flex;
+  width: 94%;
+  justify-self: center;
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.voyage-reel .vr-scale button {
+  flex: 1;
+  position: relative;
+  font: 500 clamp(11px, 0.9vw, 16px) var(--mono);
+  display: grid;
+  gap: 12px;
+  padding: 8px 0;
+  justify-items: center;
+}
+
+.voyage-reel .vr-scale span {
+  display: flex;
+  width: 100%;
+  height: clamp(24px, 3.8svh, 42px);
+  align-items: end;
+  justify-content: space-around;
+}
+
+.voyage-reel .vr-scale i {
+  height: 31%;
+  width: 1px;
+  background: currentColor;
+  opacity: 0.5;
+  transition: height 0.25s;
+}
+
+.voyage-reel .vr-scale i:nth-child(5n + 1) {
+  height: 53%;
+  opacity: 0.85;
+}
+
+.voyage-reel .vr-scale i:nth-child(6) {
+  height: 76%;
+  opacity: 1;
+}
+
+.voyage-reel .vr-scale [aria-pressed='true'],
+.voyage-reel .vr-scale button:hover {
+  color: var(--blue);
+}
+
+.voyage-reel .vr-scale [aria-pressed='true'] i:nth-child(6) {
+  background: var(--blue);
+  height: 100%;
+  width: 3px;
+}
+
+.voyage-reel .vr-scale button:hover i:nth-child(even) {
+  height: 65%;
+}
+
+.voyage-reel .vr-scale button i:not(:nth-child(6)) {
+  color: var(--ink);
+}
+
+.voyage-reel .vr-scale.scrubbing button {
+  cursor: ew-resize;
+}
+
+.voyage-reel .vr-scale.scrubbing i {
+  transition: none;
+}
+
+.voyage-reel .vr-list {
+  margin: 5svh var(--pad) 0;
+  padding-bottom: 5svh;
+}
+
+.voyage-reel .entry {
+  display: grid;
+  grid-template-columns: 6% 14% 1fr auto 5%;
+  align-items: center;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  position: relative;
+  padding: 1.8svh 0;
+  transition: color 0.25s;
+}
+
+.voyage-reel .entry:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.voyage-reel .entry:hover,
+.voyage-reel .entry:focus-visible {
+  color: var(--blue);
+  z-index: 1;
+}
+
+.voyage-reel .entry b {
+  font-size: clamp(30px, min(5vw, 7.5svh), 120px);
+  letter-spacing: -0.055em;
+  font-weight: 550;
+}
+
+.voyage-reel .entry > svg {
+  width: 3vw;
+  height: 3vw;
+  justify-self: end;
+}
+
+.voyage-reel .thumb {
+  height: 10svh;
+  min-height: 62px;
+  width: 80%;
+  object-fit: cover;
+}
+
+.voyage-reel .fly {
+  position: absolute;
+  width: 24vw;
+  left: 64%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.6) rotate(-15deg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s, transform 0.44s cubic-bezier(0.15, 0.84, 0.21, 1);
+  box-shadow: 0 14px 28px #0002;
+}
+
+@media (hover: hover) {
+  .voyage-reel .entry:hover .fly {
+    transform: translate(-50%, -50%) rotate(var(--angle, 6deg));
+    opacity: 1;
+  }
+}
+
+.voyage-reel dialog {
+  background: #121212;
+  color: white;
+  max-width: none;
+  max-height: none;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  border: 0;
+  padding: var(--pad);
+  margin: 0;
+  overflow: hidden;
+}
+
+.voyage-reel dialog[open] {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.voyage-reel .print,
+.voyage-reel .print:after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.voyage-reel .print:after {
+  content: '';
+  background: linear-gradient(180deg, #0006, transparent 30%, #0001 60%, #000a), #09090964;
+}
+
+.voyage-reel .print img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease-out;
+  transform: scale(1.09);
+}
+
+.voyage-reel .dhead,
+.voyage-reel .dbase {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 1;
+}
+
+.voyage-reel .quote {
+  position: relative;
+  align-self: center;
+  text-align: center;
+  max-width: 16em;
+  font: italic clamp(40px, 6.2vw, 136px)/1.02 Georgia, serif;
+  letter-spacing: -0.055em;
+  text-shadow: 0 1px 24px #0003;
+  text-wrap: balance;
+}
+
+.voyage-reel .vr-read {
+  display: flex;
+  width: fit-content;
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid;
+  padding: 7px 0;
+  font-size: 18px;
+}
+
+.voyage-reel .vr-read:hover {
+  color: #eee;
+}
+
+.voyage-reel .vr-read svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.voyage-reel .vr-desk {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-height: 0;
+  margin-top: 1.75svh;
+  padding-bottom: 3.6svh;
+  overflow: clip;
+  overflow-clip-margin: 12px;
+}
+
+.voyage-reel .vr-surface {
+  flex: 1;
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  isolation: isolate;
+}
+
+.voyage-reel .vr-surface:before {
+  content: '';
+  position: absolute;
+  inset: 0 var(--pad);
+  background-image: radial-gradient(var(--line) 0.8px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: linear-gradient(transparent, black 15%, black 85%, transparent);
+}
+
+.voyage-reel .vr-shuffle {
+  align-self: center;
+  gap: 10px;
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  letter-spacing: -0.03em;
+  padding: 12px 20px;
+  position: relative;
+  z-index: 2;
+}
+
+.voyage-reel .vr-shuffle svg {
+  height: 20px;
+  width: 20px;
+  transition: transform 0.35s;
+}
+
+.voyage-reel .vr-shuffle:hover {
+  color: var(--blue);
+}
+
+.voyage-reel .vr-shuffle:hover svg {
+  transform: rotate(180deg);
+}
+
+.voyage-reel .snap {
+  position: absolute;
+  background: #fffefa;
+  padding: 0.8%;
+  box-shadow: 0 1px 2px #160c0726, 0 6px 12px #160c0714, 0 20px 34px -15px #27190945;
+  transition: box-shadow 0.3s, scale 0.25s;
+  touch-action: none;
+  color: #181714;
+  cursor: grab;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.voyage-reel .snap:active {
+  cursor: grabbing;
+}
+
+.voyage-reel .snap:hover,
+.voyage-reel .snap:focus-visible,
+.voyage-reel .snap.held {
+  box-shadow: 0 1px 4px #160c0730, 0 9px 16px #160c071c, 0 26px 49px -12px #27190949;
+}
+
+.voyage-reel .snap.held {
+  scale: 1.055;
+}
+
+.voyage-reel .snap img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.34;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.voyage-reel .snap div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 600 clamp(13px, min(1.7vw, 2.7svh), 36px)/1.2 'Bradley Hand', 'Segoe Print', cursive;
+  letter-spacing: -0.015em;
+  padding: 0.6em 0.2em 0.26em;
+}
+
+.voyage-reel .snap small {
+  font: 500 0.58em var(--mono);
+  letter-spacing: 0.03em;
+}
+
+.voyage-reel.negative .snap img,
+.voyage-reel.negative .entry img {
+  filter: invert(1);
+}
+
+.voyage-reel.negative .snap {
+  background: #292929;
+  color: white;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .voyage-reel .vr-info {
+    grid-template-columns: 1fr auto;
+    row-gap: 3.5svh;
+    padding-top: 1svh;
+  }
+  .voyage-reel .vr-scale {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: min(78vw, 490px);
+  }
+  .voyage-reel .title { font-size: 5vw; }
+  .voyage-reel .mast { padding-top: 6svh; }
+  .voyage-reel h1 { font-size: 18vw; }
+  .voyage-reel .vr-invert { width: 8vw; }
+  .voyage-reel .modes { gap: 2.55vw; }
+  .voyage-reel .vr-grip { left: 76%; top: 72%; }
+  .voyage-reel .snap { padding: 1.3%; }
+  .voyage-reel .snap img { aspect-ratio: 1.04; }
+  .voyage-reel .snap div { font-size: 3.3vw; }
+}
+
+@media (max-width: 740px) {
+  .voyage-reel { --pad: 5vw; }
+  .voyage-reel header {
+    height: 92px;
+    grid-template-columns: auto auto;
+    grid-template-rows: 55% 45%;
+  }
+  .voyage-reel nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: space-between;
+    font-size: 14px;
+    padding-bottom: 5px;
+  }
+  .voyage-reel main {
+    height: calc(100svh - 92px);
+    min-height: 500px;
+  }
+  .voyage-reel .mast { padding-top: 4svh; }
+  .voyage-reel h1 { font-size: 16.2vw; }
+  .voyage-reel .modes button { font-size: 14px; gap: 4px; }
+  .voyage-reel .modes svg { width: 16px; }
+  .voyage-reel .vr-invert { width: 7vw; margin-left: 2vw; }
+  .voyage-reel .vr-info {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 3.5svh 0;
+  }
+  .voyage-reel .vr-scale { order: 2; width: 57%; }
+  .voyage-reel .vr-scale span { height: 25px; }
+  .voyage-reel .vr-scale button { gap: 7px; }
+  .voyage-reel .vr-caption { width: 100%; }
+  .voyage-reel .title { font-size: min(7.52vw, 5.3svh); margin: 0.32em 0 0.2em; }
+  .voyage-reel .vr-caption p { font-size: 16px; }
+  .voyage-reel .vr-caption .meta { font-size: 11px; }
+  .voyage-reel .steps { order: 3; gap: 7px; }
+  .voyage-reel .steps button,
+  .voyage-reel .vr-close { width: 12.4vw; }
+  .voyage-reel .vr-grip { width: 65px; font-size: 10px; }
+  .voyage-reel .entry { grid-template-columns: 9% 22% 1fr 6%; padding-block: 3svh; }
+  .voyage-reel .entry time,
+  .voyage-reel .fly { display: none; }
+  .voyage-reel .entry b { font-size: 6.4vw; }
+  .voyage-reel .thumb { min-height: 0; height: 14vw; }
+  .voyage-reel .entry > svg { width: 6vw; height: 6vw; }
+  .voyage-reel dialog { padding-block: 7svh; }
+  .voyage-reel h2 { font-size: 6.5vw; }
+  .voyage-reel .vr-read { font-size: 16px; }
+}
+
+@media (max-width: 620px) {
+  .voyage-reel .modes { gap: 3.1vw; }
+  .voyage-reel .modes button {
+    font-size: clamp(12px, 3.55vw, 16px);
+    flex-direction: column;
+    gap: 6px;
+    padding: 4px 0;
+  }
+  .voyage-reel .modes svg { width: 1.29em; height: 1.29em; }
+  .voyage-reel .vr-shuffle { font-size: 14px; }
+  .voyage-reel .snap img { aspect-ratio: 0.86; }
+  .voyage-reel .snap div { padding: 0.75em 0.09em 0.4em; }
+}
+
+@media (max-aspect-ratio: 1/1) and (min-width: 741px) {
+  .voyage-reel h1 { font-size: 16vw; }
+}
+
+@media (max-height: 600px) and (min-width: 741px) {
+  .voyage-reel main { min-height: 420px; }
+  .voyage-reel .mast { padding-top: 3svh; }
+  .voyage-reel h1 { font-size: 18svh; }
+  .voyage-reel .vr-info { padding-block: 2.3svh 3svh; }
+  .voyage-reel .vr-grip { width: 62px; font-size: 10px; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .voyage-reel header { height: 48px; display: flex; justify-content: space-between; }
+  .voyage-reel .brand { font-size: 18px; }
+  .voyage-reel nav { gap: 3vw; font-size: 12px; padding: 0; }
+  .voyage-reel .vr-sound-label { display: none; }
+  .voyage-reel main { height: calc(100svh - 48px); min-height: 290px; }
+  .voyage-reel .mast { padding-top: 2svh; }
+  .voyage-reel h1 { font-size: 16svh; }
+  .voyage-reel .vr-invert { width: 7svh; }
+  .voyage-reel .modes button { flex-direction: row; font-size: 13px; }
+  .voyage-reel .vr-info {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 2%;
+    justify-content: space-between;
+    padding: 1svh 0 2.7svh;
+  }
+  .voyage-reel .vr-caption { width: 49%; }
+  .voyage-reel .title { font-size: 3.85vw; }
+  .voyage-reel .vr-caption .meta,
+  .voyage-reel .vr-scale button { font-size: 9px; }
+  .voyage-reel .vr-caption p { font-size: 12px; }
+  .voyage-reel .vr-scale { width: 27%; }
+  .voyage-reel .vr-scale span { height: 18px; }
+  .voyage-reel .vr-scale button { gap: 6px; }
+  .voyage-reel .steps { gap: 6px; }
+  .voyage-reel .steps button,
+  .voyage-reel .vr-close { width: 6.4vw; }
+  .voyage-reel .vr-grip { width: 48px; font-size: 8px; }
+  .voyage-reel .vr-desk { padding-bottom: 1svh; }
+  .voyage-reel .vr-shuffle { padding: 5px; font-size: 12px; }
+  .voyage-reel .snap div { font-size: 2.9svh; }
+  .voyage-reel .snap img { aspect-ratio: 1.45; }
+  .voyage-reel .quote { font-size: 8svh; }
+  .voyage-reel h2 { font-size: 5.5svh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voyage-reel * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
