@@ -20,7 +20,7 @@ export type ImageSize = "normal" | "wide";
 export type DividerVariant = "line" | "marks";
 
 export type InlineRun =
-  | { type: "text"; text: string; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; href?: string };
+  | { type: "text"; text: string; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; inkCircle?: boolean; href?: string };
 
 export type ArticleBlock =
   | { type: "spacer" }
@@ -29,6 +29,9 @@ export type ArticleBlock =
   | { type: "heading"; level: 1 | 2 | 3; align: TextAlign; text: string }
   | { type: "quote"; align: TextAlign; lines: string[] }
   | { type: "statement"; align: TextAlign; lines: string[] }
+  | { type: "manifesto"; align: TextAlign; lines: string[] }
+  | { type: "sequenceList"; align: TextAlign; items: string[] }
+  | { type: "stat"; value: string; label: string; detail: string }
   | { type: "bulletList"; align: TextAlign; items: string[] }
   | { type: "orderedList"; align: TextAlign; items: string[] }
   | { type: "image"; src: string; size: ImageSize; caption: string }
@@ -215,6 +218,19 @@ export function parseArticleBlocks(markdown: string): ArticleBlock[] {
       continue;
     }
 
+    const statMatch = /^::stat\[(.*)\]$/.exec(trimmed);
+    if (statMatch) {
+      const parts = parseDirectiveProps(statMatch[1]);
+      const value = sanitizeCaption(parts[0] || "").slice(0, 48);
+      const label = sanitizeCaption(parts[1] || "").slice(0, 80);
+      const detail = sanitizeCaption(parts[2] || "").slice(0, 140);
+      if (value) {
+        blocks.push({ type: "stat", value, label, detail });
+      }
+      i++;
+      continue;
+    }
+
     // Standard Markdown standalone image ![alt](url)
     const mdImgMatch = /^!\[([^\]]*)\]\(([^)\s]+)\)$/.exec(trimmed);
     if (mdImgMatch && safeArticleUrl(mdImgMatch[2])) {
@@ -223,8 +239,8 @@ export function parseArticleBlocks(markdown: string): ArticleBlock[] {
       continue;
     }
 
-    // Fenced container directive: :::center, :::right, :::lead [align], :::note [align], :::quote [align], :::statement [align]
-    const fenceMatch = /^:::(center|right|left|lead|note|quote|statement)(?:\s+(left|center|right))?\s*$/.exec(trimmed);
+    // Fenced container directive: :::center, :::right, :::lead, :::note, :::quote, :::statement, :::manifesto, :::sequence
+    const fenceMatch = /^:::(center|right|left|lead|note|quote|statement|manifesto|sequence)(?:\s+(left|center|right))?\s*$/.exec(trimmed);
     if (fenceMatch) {
       const kind = fenceMatch[1];
       const secondAlign = fenceMatch[2];
@@ -246,6 +262,18 @@ export function parseArticleBlocks(markdown: string): ArticleBlock[] {
         while (sLines.length > 1 && sLines[0] === "") sLines.shift();
         while (sLines.length > 1 && sLines[sLines.length - 1] === "") sLines.pop();
         blocks.push({ type: "statement", align: parseAlign(secondAlign), lines: sLines.length ? sLines : [""] });
+      } else if (kind === "manifesto") {
+        const mLines = inner.map((l) => l.trimEnd());
+        while (mLines.length > 1 && mLines[0] === "") mLines.shift();
+        while (mLines.length > 1 && mLines[mLines.length - 1] === "") mLines.pop();
+        blocks.push({ type: "manifesto", align: parseAlign(secondAlign), lines: mLines.length ? mLines : [""] });
+      } else if (kind === "sequence") {
+        const items = inner
+          .map((l) => l.trim().replace(/^[-*+]\s+/, "").trim())
+          .filter(Boolean);
+        if (items.length > 0) {
+          blocks.push({ type: "sequenceList", align: parseAlign(secondAlign), items });
+        }
       } else if (kind === "lead" || kind === "note") {
         parseInnerBlocks(inner, parseAlign(secondAlign), kind);
       } else {
@@ -310,8 +338,8 @@ export function parseArticleBlocks(markdown: string): ArticleBlock[] {
       lines[i].trim() !== "::divider[marks]" &&
       lines[i].trim() !== "---" &&
       lines[i].trim() !== "***" &&
-      !/^:::(center|right|left|lead|note|quote|statement)(?:\s+(left|center|right))?\s*$/.test(lines[i].trim()) &&
-      !/^::(image|gallery)\[.*\]$/.test(lines[i].trim()) &&
+      !/^:::(center|right|left|lead|note|quote|statement|manifesto|sequence)(?:\s+(left|center|right))?\s*$/.test(lines[i].trim()) &&
+      !/^::(image|gallery|stat)\[.*\]$/.test(lines[i].trim()) &&
       !/^!\[[^\]]*\]\([^)\s]+\)$/.test(lines[i].trim()) &&
       !/^#{1,3}\s+/.test(lines[i].trim()) &&
       !lines[i].trim().startsWith(">") &&
@@ -351,8 +379,8 @@ function parseInlineLine(input: string, marks: TiptapMark[], out: TiptapNode[]) 
     out.push(node);
   };
 
-  // Token patterns ordered by precedence
-  const pattern = /(\[([^\]]+)\]\(([^)\s]+)\)|\*\*\*([\s\S]+?)\*\*\*|\*\*([\s\S]+?)\*\*|\+\+([\s\S]+?)\+\+|~~([\s\S]+?)~~|\*([^*]+?)\*)/g;
+  // Token patterns ordered by precedence (including ((ink-circle)) VOYAGE emphasis)
+  const pattern = /(\[([^\]]+)\]\(([^)\s]+)\)|\(\(([^)\n]+?)\)\)|\*\*\*([\s\S]+?)\*\*\*|\*\*([\s\S]+?)\*\*|\+\+([\s\S]+?)\+\+|~~([\s\S]+?)~~|\*([^*]+?)\*)/g;
   let match: RegExpExecArray | null;
 
   while ((match = pattern.exec(input)) !== null) {
@@ -368,20 +396,23 @@ function parseInlineLine(input: string, marks: TiptapMark[], out: TiptapNode[]) 
         pushText(match[2], marks);
       }
     } else if (match[4] !== undefined) {
-      // Bold + Italic
-      parseInlineLine(match[4], [...marks, { type: "bold" }, { type: "italic" }], out);
+      // VOYAGE Ink Circle ((text))
+      parseInlineLine(match[4], [...marks, { type: "inkCircle" }], out);
     } else if (match[5] !== undefined) {
-      // Bold
-      parseInlineLine(match[5], [...marks, { type: "bold" }], out);
+      // Bold + Italic
+      parseInlineLine(match[5], [...marks, { type: "bold" }, { type: "italic" }], out);
     } else if (match[6] !== undefined) {
-      // Underline ++text++
-      parseInlineLine(match[6], [...marks, { type: "underline" }], out);
+      // Bold
+      parseInlineLine(match[6], [...marks, { type: "bold" }], out);
     } else if (match[7] !== undefined) {
-      // Strike ~~text~~
-      parseInlineLine(match[7], [...marks, { type: "strike" }], out);
+      // Underline ++text++
+      parseInlineLine(match[7], [...marks, { type: "underline" }], out);
     } else if (match[8] !== undefined) {
+      // Strike ~~text~~
+      parseInlineLine(match[8], [...marks, { type: "strike" }], out);
+    } else if (match[9] !== undefined) {
       // Italic *text*
-      parseInlineLine(match[8], [...marks, { type: "italic" }], out);
+      parseInlineLine(match[9], [...marks, { type: "italic" }], out);
     }
     pos = match.index + match[0].length;
   }
@@ -456,6 +487,41 @@ export function markdownToTiptapDoc(markdown: string): TiptapNode {
         });
         break;
       }
+      case "manifesto": {
+        const innerParas = block.lines.map((line) => {
+          const inline = parseInlineToTiptap(line);
+          return {
+            type: "paragraph",
+            attrs: { textAlign: block.align, tone: "normal" },
+            ...(inline.length ? { content: inline } : {}),
+          };
+        });
+        content.push({
+          type: "manifestoBand",
+          attrs: { textAlign: block.align },
+          content: innerParas,
+        });
+        break;
+      }
+      case "sequenceList":
+        content.push({
+          type: "bulletList",
+          attrs: { textAlign: block.align, listStyle: "sequence" },
+          content: block.items.map((item) => {
+            const inline = parseInlineToTiptap(item);
+            return {
+              type: "listItem",
+              content: [{ type: "paragraph", attrs: { textAlign: block.align, tone: "normal" }, ...(inline.length ? { content: inline } : {}) }],
+            };
+          }),
+        });
+        break;
+      case "stat":
+        content.push({
+          type: "articleStat",
+          attrs: { value: block.value, label: block.label, detail: block.detail },
+        });
+        break;
       case "bulletList":
         content.push({
           type: "bulletList",
@@ -516,6 +582,7 @@ function serializeInlineNodes(nodes?: TiptapNode[]): string {
       const hasItalic = marks.some((m) => m.type === "italic");
       const hasUnderline = marks.some((m) => m.type === "underline");
       const hasStrike = marks.some((m) => m.type === "strike");
+      const hasInkCircle = marks.some((m) => m.type === "inkCircle");
       const linkMark = marks.find((m) => m.type === "link");
 
       if (hasBold && hasItalic) text = `***${text}***`;
@@ -524,6 +591,7 @@ function serializeInlineNodes(nodes?: TiptapNode[]): string {
 
       if (hasUnderline) text = `++${text}++`;
       if (hasStrike) text = `~~${text}~~`;
+      if (hasInkCircle) text = `((${text}))`;
       if (linkMark && typeof linkMark.attrs?.href === "string" && safeArticleUrl(linkMark.attrs.href)) {
         text = `[${text}](${linkMark.attrs.href})`;
       }
@@ -604,6 +672,34 @@ export function tiptapDocToMarkdown(doc: TiptapNode): string {
         break;
       }
 
+      case "manifestoBand": {
+        const innerNodes = node.content ?? [];
+        const firstChildAlign = innerNodes[0]?.attrs?.textAlign;
+        const align = parseAlign(
+          typeof node.attrs?.textAlign === "string" && node.attrs.textAlign !== "left"
+            ? node.attrs.textAlign
+            : typeof firstChildAlign === "string"
+              ? firstChildAlign
+              : "left"
+        );
+        const lines = innerNodes.map((child) => serializeInlineNodes(child.content).trim());
+        const header = align !== "left" ? `:::manifesto ${align}` : ":::manifesto";
+        serialized.push(`${header}\n${lines.join("\n")}\n:::`);
+        break;
+      }
+
+      case "articleStat": {
+        const value = sanitizeCaption(typeof node.attrs?.value === "string" ? node.attrs.value : "").slice(0, 48);
+        if (!value) break;
+        const label = sanitizeCaption(typeof node.attrs?.label === "string" ? node.attrs.label : "").slice(0, 80);
+        const detail = sanitizeCaption(typeof node.attrs?.detail === "string" ? node.attrs.detail : "").slice(0, 140);
+        const parts = [value];
+        if (label || detail) parts.push(label);
+        if (detail) parts.push(detail);
+        serialized.push(`::stat[${parts.join(" | ")}]`);
+        break;
+      }
+
       case "bulletList":
       case "orderedList": {
         const items = node.content ?? [];
@@ -615,6 +711,7 @@ export function tiptapDocToMarkdown(doc: TiptapNode): string {
               ? firstAlign
               : "left"
         );
+        const isSequence = node.type === "bulletList" && node.attrs?.listStyle === "sequence";
         const lines = items
           .map((item, idx) => {
             const text = (item.content ?? []).map((c) => serializeInlineNodes(c.content).trim()).filter(Boolean).join(" ");
@@ -623,7 +720,12 @@ export function tiptapDocToMarkdown(doc: TiptapNode): string {
           .filter((l) => l.length > 2);
         if (lines.length === 0) break;
         const md = lines.join("\n");
-        serialized.push(align !== "left" ? `:::${align}\n${md}\n:::` : md);
+        if (isSequence) {
+          const header = align !== "left" ? `:::sequence ${align}` : ":::sequence";
+          serialized.push(`${header}\n${md}\n:::`);
+        } else {
+          serialized.push(align !== "left" ? `:::${align}\n${md}\n:::` : md);
+        }
         break;
       }
 

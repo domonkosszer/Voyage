@@ -5,11 +5,18 @@ import dynamic from "next/dynamic";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
-import { HelpCircle, ChevronDown, ChevronUp } from "lucide-react";
+import { HelpCircle, ChevronDown, ChevronUp, Monitor, Smartphone } from "lucide-react";
 import { safeArticleUrl } from "./article-url";
 import { validateArticleDirectives } from "@/lib/article-format";
+import {
+  DEFAULT_ARTICLE_DESIGN,
+  sanitizeArticleDesign,
+  type ArticleDesign,
+  type VoyageIssueImport,
+} from "@/lib/article-design";
 import { ArticleContent } from "@/components/blog/ArticleContent";
-import { FitTitle } from "@/components/blog/FitTitle";
+import { EditorialShell } from "@/components/blog/EditorialShell";
+import { ArtDirectionPanel } from "./ArtDirectionPanel";
 
 const VisualEditor = dynamic(() => import("./VisualEditor"), {
   ssr: false,
@@ -61,8 +68,12 @@ const LAYOUT_GUIDE_ITEMS = [
     desc: "Mit 'Linie' setzt du eine feine horizontale Trennlinie, mit '///' einen editorialen Kapitel-Trenner mitten im Text.",
   },
   {
-    title: "Einzelbilder & 2er-Doppelbild",
-    desc: "Über 'Bild' oder '2er-Bild' wählst du Fotos aus der Media Library oder lädst direkt neue hoch. Bei Einzelbildern kannst du zwischen 'Normal' und 'Breit' wechseln und Captions schreiben.",
+    title: "VOYAGE Signature-Bausteine",
+    desc: "Mit 'Kreis' ((wort)) ziehst du den blauen Ink-Circle um Wörter. 'Manifesto' erzeugt einen Full-Bleed Schwarz↔Weiß-Umbruch, '✳ Flow' eine Stern-Liste und 'Stat' eine Riesen-Zahl (z. B. 03:15).",
+  },
+  {
+    title: "Art Direction & AI Issue Import",
+    desc: "Oben unter 'Art Direction (design.json)' wählst du Archetyp, Paper, Akzent, Stempel & Telemetrie – oder importierst direkt eine AI-generierte JSON-Datei.",
   },
 ] as const;
 
@@ -101,6 +112,9 @@ export default function ClientEditor({
 }) {
   const router = useRouter();
   const [form, setForm] = useState<Form>(() => ({ ...empty(), category: defaultCategory }));
+  const [design, setDesign] = useState<ArticleDesign>(DEFAULT_ARTICLE_DESIGN);
+  const [editorRevision, setEditorRevision] = useState(0);
+  const [previewViewport, setPreviewViewport] = useState<"desktop" | "mobile">("desktop");
   const [cover, setCover] = useState<File | null>(null);
   const [image, setImage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -120,7 +134,7 @@ export default function ClientEditor({
       })
       .then((post) => {
         if (active) {
-          const { meta, content } = post;
+          const { meta, content, design: loadedDesign } = post;
           setForm({
             title: meta.title,
             excerpt: meta.excerpt,
@@ -131,6 +145,7 @@ export default function ClientEditor({
             published: meta.published,
             content,
           });
+          setDesign(sanitizeArticleDesign(loadedDesign, DEFAULT_ARTICLE_DESIGN));
           setImage(meta.image ? `/api/blog/${slug}/cover` : "");
         }
       })
@@ -159,6 +174,45 @@ export default function ClientEditor({
     el.focus();
   };
 
+  const handleImportIssue = (imported: VoyageIssueImport) => {
+    setForm((prev) => ({
+      ...prev,
+      ...(imported.title !== undefined ? { title: imported.title } : {}),
+      ...(imported.excerpt !== undefined ? { excerpt: imported.excerpt } : {}),
+      ...(imported.category !== undefined ? { category: imported.category } : {}),
+      ...(imported.date !== undefined ? { date: imported.date } : {}),
+      ...(imported.seoTitle !== undefined ? { seoTitle: imported.seoTitle } : {}),
+      ...(imported.seoDescription !== undefined ? { seoDescription: imported.seoDescription } : {}),
+      ...(imported.content !== undefined ? { content: imported.content } : {}),
+    }));
+    if (imported.design) {
+      setDesign(imported.design);
+    }
+    if (imported.content !== undefined) {
+      setEditorRevision((r) => r + 1);
+    }
+  };
+
+  const handleExportIssue = () => {
+    const payload = {
+      title: form.title,
+      excerpt: form.excerpt,
+      category: form.category,
+      date: form.date,
+      seoTitle: form.seoTitle,
+      seoDescription: form.seoDescription,
+      design,
+      content: form.content,
+    };
+    const blob = new Blob([`${JSON.stringify(payload, null, 2)}\n`], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${slug || "voyage-issue"}.voyage.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   async function save(published = form.published, submitted = false) {
     const validationError = validateArticle(form.content);
     if (validationError) {
@@ -171,6 +225,7 @@ export default function ClientEditor({
       if (!slug) {
         const fd = new FormData();
         Object.entries({ ...form, published }).forEach(([k, v]) => fd.set(k, String(v)));
+        fd.set("design", JSON.stringify(design));
         if (cover) fd.set("cover", cover);
         const res = await fetch("/api/blog/create", { method: "POST", body: fd });
         const data = await res.json();
@@ -182,7 +237,7 @@ export default function ClientEditor({
       const res = await fetch(`/api/blog/${encodeURIComponent(slug)}/save`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, published, ...(submitted ? { submitted: true } : {}) }),
+        body: JSON.stringify({ ...form, design, published, ...(submitted ? { submitted: true } : {}) }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Save failed");
@@ -327,42 +382,87 @@ export default function ClientEditor({
         />
       )}
 
+      {/* VOYAGE Art Direction (design.json) + AI Issue Import/Export */}
+      <ArtDirectionPanel
+        design={design}
+        onChange={setDesign}
+        onImportIssue={handleImportIssue}
+        onExportIssue={handleExportIssue}
+      />
+
       {/* Editor mode switcher */}
-      <div role="tablist" aria-label="Article editing mode" className="flex flex-wrap items-center gap-2">
-        {(
-          [
-            ["visual", "Visual Editor (1:1)"],
-            ["preview", "Live Preview"],
-            ["markdown", "Markdown Source"],
-          ] as const
-        ).map(([value, label]) => (
-          <button
-            role="tab"
-            aria-selected={mode === value}
-            type="button"
-            key={value}
-            className="rounded-lg border px-3.5 py-1.5 text-sm font-medium aria-selected:border-black aria-selected:bg-black aria-selected:text-white"
-            onClick={() => setMode(value)}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div role="tablist" aria-label="Article editing mode" className="flex flex-wrap items-center gap-2">
+          {(
+            [
+              ["visual", "Visual Editor (1:1)"],
+              ["preview", "Editorial Live Preview"],
+              ["markdown", "Markdown Source"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              role="tab"
+              aria-selected={mode === value}
+              type="button"
+              key={value}
+              className="rounded-lg border px-3.5 py-1.5 text-sm font-medium aria-selected:border-black aria-selected:bg-black aria-selected:text-white"
+              onClick={() => setMode(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {mode === "preview" && (
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              aria-pressed={previewViewport === "desktop"}
+              onClick={() => setPreviewViewport("desktop")}
+              className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium aria-pressed:border-black aria-pressed:bg-black aria-pressed:text-white"
+            >
+              <Monitor size={13} /> Desktop
+            </button>
+            <button
+              type="button"
+              aria-pressed={previewViewport === "mobile"}
+              onClick={() => setPreviewViewport("mobile")}
+              className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium aria-pressed:border-black aria-pressed:bg-black aria-pressed:text-white"
+            >
+              <Smartphone size={13} /> Mobile
+            </button>
+          </div>
+        )}
       </div>
 
       {mode === "visual" ? (
-        <VisualEditor content={form.content} onChange={(value) => change("content", value)} />
+        <VisualEditor
+          key={editorRevision}
+          content={form.content}
+          onChange={(value) => change("content", value)}
+        />
       ) : mode === "preview" ? (
-        <div className="rounded-xl border border-neutral-200 bg-white px-6 py-10 shadow-sm">
-          <article aria-label="Article preview" className="mx-auto max-w-3xl">
-            <FitTitle
-              title={form.title || "Ohne Titel"}
-              maxDesktopPx={76}
-              maxMobilePx={36}
-              className="text-center font-bold leading-none tracking-tight"
-            />
-            <p className="mb-12 mt-4 text-center text-sm text-neutral-500">{form.date}</p>
-            <ArticleContent content={form.content} />
-          </article>
+        <div className="overflow-hidden rounded-xl border border-neutral-300 bg-neutral-100 p-3">
+          <div
+            className={`mx-auto overflow-hidden rounded-lg border border-neutral-300 shadow-md transition-all ${
+              previewViewport === "mobile" ? "max-w-[390px]" : "w-full"
+            }`}
+          >
+            <EditorialShell
+              embedded
+              previewMobile={previewViewport === "mobile"}
+              title={form.title || "UNTITLED"}
+              excerpt={form.excerpt}
+              dateLabel={form.date}
+              dateIso={form.date}
+              category={form.category}
+              readingTimeMinutes={Math.max(1, Math.round(form.content.trim().split(/\s+/).filter(Boolean).length / 200))}
+              coverUrl={cover ? URL.createObjectURL(cover) : image || null}
+              design={design}
+            >
+              <ArticleContent content={form.content} />
+            </EditorialShell>
+          </div>
         </div>
       ) : (
         <div className="space-y-2">
@@ -372,13 +472,16 @@ export default function ClientEditor({
                 ["Fett", "**", "**"],
                 ["Kursiv", "*", "*"],
                 ["Unterstrichen", "++", "++"],
+                ["Blauer Kreis", "((", "))"],
                 ["H2", "## ", ""],
                 ["Zentriert", ":::center\n", "\n:::"],
-                ["Rechts", ":::right\n", "\n:::"],
                 ["Lead", ":::lead\n", "\n:::"],
                 ["Note", ":::note\n", "\n:::"],
                 ["Zitat", ":::quote center\n", "\n:::"],
-                ["Statement", ":::statement center\n", "\n:::"],
+                ["Statement", ":::statement\n", "\n:::"],
+                ["Manifesto", ":::manifesto\n", "\n:::"],
+                ["✳ Flow-Liste", ":::sequence\n- ", "\n:::"],
+                ["Big Stat", "::stat[03:15 | Back at the car | 22 km / +1300 m]", ""],
                 ["Leerzeile", "::space", ""],
                 ["Marker ///", "::divider[marks]", ""],
               ] as const

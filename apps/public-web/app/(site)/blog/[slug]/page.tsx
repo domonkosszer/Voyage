@@ -1,61 +1,99 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPostBySlug } from "@/lib/posts";
-import { SiteNav } from "@/components/shell/SiteNav";
+import { getAllPosts, getPostBySlug } from "@/lib/posts";
 import { ArticleContent } from "@/components/blog/ArticleContent";
-import { FitTitle } from "@/components/blog/FitTitle";
+import { EditorialShell } from "@/components/blog/EditorialShell";
+
 type PageProps = {
-    params: Promise<{
-        slug: string;
-    }>;
+  params: Promise<{
+    slug: string;
+  }>;
 };
 
 export const dynamic = "force-dynamic";
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-    const post = getPostBySlug((await params).slug);
-    return post ? { title: post.meta.seoTitle || post.meta.title, description: post.meta.seoDescription || post.meta.excerpt } : {};
+
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+] as const;
+
+function formatEditorialDate(iso: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+  if (!match) return iso;
+  const year = match[1];
+  const monthIdx = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const month = MONTHS[monthIdx];
+  if (!month || !day) return iso;
+  return `${day} ${month} ${year}`;
 }
+
+function estimateReadingMinutes(markdown: string): number {
+  const plain = markdown
+    .replace(/^:::[a-z-]+(?:\s+[a-z-]+)?$/gim, " ")
+    .replace(/^:::$/gm, " ")
+    .replace(/^::[a-z-]+\[[^\]]*\]$/gim, " ")
+    .replace(/^::[a-z-]+$/gim, " ")
+    .replace(/[#*_~`>|[\]()]/g, " ");
+  const words = plain.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const post = getPostBySlug((await params).slug);
+  return post
+    ? {
+        title: post.meta.seoTitle || `${post.meta.title} — VOYAGE`,
+        description: post.meta.seoDescription || post.meta.excerpt,
+      }
+    : {};
+}
+
 export default async function BlogPostPage({ params }: PageProps) {
-    const { slug } = await params;
+  const { slug } = await params;
 
-    const post = getPostBySlug(slug);
-    if (!post) notFound();
+  const post = getPostBySlug(slug);
+  if (!post) notFound();
 
-    const { meta, content } = post;
+  const allPosts = getAllPosts();
+  const chronological = [...allPosts].sort((a, b) => a.meta.date.localeCompare(b.meta.date));
+  const issueIdx = chronological.findIndex((p) => p.slug === post.slug);
+  const issueNumber = issueIdx >= 0 ? String(issueIdx + 1).padStart(3, "0") : undefined;
 
-    // Responsive title sizing (shrinks with viewport) + slightly tighter tracking for long titles
-    const titleLen = meta.title.trim().length;
-    const titleTracking = titleLen > 30 ? "tracking-[-0.03em]" : "tracking-tight";
+  const currentIdx = allPosts.findIndex((p) => p.slug === post.slug);
+  const nextPost =
+    allPosts.length > 1 && currentIdx >= 0
+      ? allPosts[(currentIdx + 1) % allPosts.length]
+      : null;
 
-    return (
-        <>
-            <SiteNav />
+  const { meta, content, design } = post;
+  const coverUrl = meta.image ? `/api/blog/${encodeURIComponent(post.slug)}/cover` : null;
 
-            {/* FIXED TITLE */}
-            <div className="fixed top-0 inset-x-0 z-30 pointer-events-none">
-                <div className="mx-auto max-w-6xl pt-16 px-4 sm:px-8 sm:pt-14">
-                    <FitTitle
-                        title={meta.title}
-                        className={`text-center font-bold leading-none ${titleTracking}`}
-                    />
-                </div>
-            </div>
-
-            {/* FIXED BLUR LAYER */}
-            <div
-                className="fixed top-0 inset-x-0 h-[116px] sm:h-[180px] z-10 pointer-events-none bg-white/80 backdrop-blur-md"
-            />
-
-            {/* CONTENT */}
-            <article className="mx-auto max-w-3xl px-4 sm:px-8 pt-[128px] sm:pt-[185px] pb-[60px] sm:pb-[10px]">
-                <p className="text-sm text-gray-500 mb-[60px] sm:mb-[80px] text-center">
-                    {meta.date}
-                </p>
-
-                <div className="pt-[0px] sm:pt-[20px] max-w-none break-words">
-                    <ArticleContent content={content} />
-                </div>
-            </article>
-        </>
-    );
+  return (
+    <EditorialShell
+      title={meta.title}
+      excerpt={meta.excerpt}
+      dateLabel={formatEditorialDate(meta.date)}
+      dateIso={meta.date}
+      author={meta.author}
+      category={meta.category}
+      readingTimeMinutes={estimateReadingMinutes(content)}
+      issueNumber={issueNumber}
+      coverUrl={coverUrl}
+      design={design}
+      nextStory={nextPost ? { slug: nextPost.slug, title: nextPost.meta.title } : null}
+    >
+      <ArticleContent content={content} />
+    </EditorialShell>
+  );
 }

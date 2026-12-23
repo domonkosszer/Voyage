@@ -1,6 +1,6 @@
 "use client";
 
-import { Extension, Node, mergeAttributes } from "@tiptap/core";
+import { Extension, Mark, Node, mergeAttributes } from "@tiptap/core";
 import { NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from "@tiptap/react";
 import type { DividerVariant, ImageSize, ParagraphTone, TextAlign } from "@/lib/article-format";
 
@@ -12,8 +12,20 @@ declare module "@tiptap/core" {
     paragraphTone: {
       setParagraphTone: (tone: ParagraphTone) => ReturnType;
     };
+    inkCircle: {
+      toggleInkCircle: () => ReturnType;
+    };
+    bulletListStyle: {
+      toggleSequenceList: () => ReturnType;
+    };
     statementBox: {
       toggleStatementBox: () => ReturnType;
+    };
+    manifestoBand: {
+      toggleManifestoBand: () => ReturnType;
+    };
+    articleStat: {
+      insertArticleStat: (attrs?: { value?: string; label?: string; detail?: string }) => ReturnType;
     };
     editorialDivider: {
       insertEditorialDivider: (variant: DividerVariant) => ReturnType;
@@ -27,7 +39,7 @@ declare module "@tiptap/core" {
   }
 }
 
-const ALIGNABLE_TYPES = ["paragraph", "heading", "blockquote", "statementBox", "bulletList", "orderedList"];
+const ALIGNABLE_TYPES = ["paragraph", "heading", "blockquote", "statementBox", "manifestoBand", "bulletList", "orderedList"];
 
 export const ArticleAlign = Extension.create({
   name: "articleAlign",
@@ -115,6 +127,179 @@ export const StatementBox = Node.create({
         () =>
         ({ commands }) => {
           return commands.toggleWrap(this.name);
+        },
+    };
+  },
+});
+
+export const InkCircleMark = Mark.create({
+  name: "inkCircle",
+
+  parseHTML() {
+    return [{ tag: "span[data-ink-circle]" }];
+  },
+
+  renderHTML({ HTMLAttributes }) {
+    return ["span", mergeAttributes(HTMLAttributes, { "data-ink-circle": "true", class: "voyage-ink-mark" }), 0];
+  },
+
+  addCommands() {
+    return {
+      toggleInkCircle:
+        () =>
+        ({ commands }) => {
+          return commands.toggleMark(this.name);
+        },
+    };
+  },
+});
+
+export const BulletListStyle = Extension.create({
+  name: "bulletListStyle",
+
+  addGlobalAttributes() {
+    return [
+      {
+        types: ["bulletList"],
+        attributes: {
+          listStyle: {
+            default: "default",
+            parseHTML: (element) => (element.getAttribute("data-list-style") === "sequence" ? "sequence" : "default"),
+            renderHTML: (attributes) => {
+              if (attributes.listStyle !== "sequence") return {};
+              return { "data-list-style": "sequence", class: "voyage-sequence-list" };
+            },
+          },
+        },
+      },
+    ];
+  },
+
+  addCommands() {
+    return {
+      toggleSequenceList:
+        () =>
+        ({ editor, commands }) => {
+          if (!editor.isActive("bulletList")) {
+            return commands.toggleBulletList() && commands.updateAttributes("bulletList", { listStyle: "sequence" });
+          }
+          const isSeq = editor.getAttributes("bulletList").listStyle === "sequence";
+          return commands.updateAttributes("bulletList", { listStyle: isSeq ? "default" : "sequence" });
+        },
+    };
+  },
+});
+
+export const ManifestoBand = Node.create({
+  name: "manifestoBand",
+  group: "block",
+  content: "paragraph+",
+  defining: true,
+
+  parseHTML() {
+    return [{ tag: "section.voyage-manifesto-band" }];
+  },
+
+  renderHTML({ HTMLAttributes }) {
+    return ["section", mergeAttributes(HTMLAttributes, { class: "voyage-manifesto-band" }), 0];
+  },
+
+  addCommands() {
+    return {
+      toggleManifestoBand:
+        () =>
+        ({ commands }) => {
+          return commands.toggleWrap(this.name);
+        },
+    };
+  },
+});
+
+function ArticleStatView({ node, updateAttributes, deleteNode, selected }: NodeViewProps) {
+  const value = String(node.attrs.value || "");
+  const label = String(node.attrs.label || "");
+  const detail = String(node.attrs.detail || "");
+
+  return (
+    <NodeViewWrapper className={`voyage-editor-media voyage-editor-stat ${selected ? "is-selected" : ""}`} contentEditable={false}>
+      <div className="voyage-editor-media__bar">
+        <span className="voyage-editor-media__tag">Big Stat / Clock Callout</span>
+        <div className="voyage-editor-media__actions">
+          <button type="button" className="is-danger" onClick={deleteNode}>
+            Entfernen
+          </button>
+        </div>
+      </div>
+      <div className="voyage-editor-stat__grid">
+        <input
+          type="text"
+          value={value}
+          placeholder="03:15"
+          onChange={(e) => updateAttributes({ value: e.target.value })}
+          className="voyage-editor-stat__value"
+        />
+        <div className="voyage-editor-stat__meta">
+          <input
+            type="text"
+            value={label}
+            placeholder="Label (z. B. Back at the car)"
+            onChange={(e) => updateAttributes({ label: e.target.value })}
+            className="voyage-editor-media__caption"
+          />
+          <input
+            type="text"
+            value={detail}
+            placeholder="Detail (z. B. 22 km / +1300 m)"
+            onChange={(e) => updateAttributes({ detail: e.target.value })}
+            className="voyage-editor-media__caption"
+          />
+        </div>
+      </div>
+    </NodeViewWrapper>
+  );
+}
+
+export const ArticleStat = Node.create({
+  name: "articleStat",
+  group: "block",
+  atom: true,
+
+  addAttributes() {
+    return {
+      value: { default: "03:15" },
+      label: { default: "Finish time" },
+      detail: { default: "" },
+    };
+  },
+
+  parseHTML() {
+    return [{ tag: "aside[data-article-stat]" }];
+  },
+
+  renderHTML({ HTMLAttributes }) {
+    return ["aside", mergeAttributes(HTMLAttributes, { "data-article-stat": "true" })];
+  },
+
+  addNodeView() {
+    return ReactNodeViewRenderer(ArticleStatView);
+  },
+
+  addCommands() {
+    return {
+      insertArticleStat:
+        (attrs) =>
+        ({ commands }) => {
+          return commands.insertContent([
+            {
+              type: this.name,
+              attrs: {
+                value: attrs?.value || "03:15",
+                label: attrs?.label || "Back at the car",
+                detail: attrs?.detail || "22 km / +1300 m",
+              },
+            },
+            { type: "paragraph" },
+          ]);
         },
     };
   },

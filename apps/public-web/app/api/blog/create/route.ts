@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     if (!validSlug(slug)) throw new Error("Invalid slug");
     if (readArticle(slug)) return NextResponse.json({ error: "Slug already exists" }, { status: 409 });
     const data: Record<string, unknown> = { slug };
-    for (const key of ["title", "date", "excerpt", "category", "seoTitle", "seoDescription", "content"]) { const v = fd.get(key); if (v !== null) data[key] = v; }
+    for (const key of ["title", "date", "excerpt", "category", "seoTitle", "seoDescription", "content", "design"]) { const v = fd.get(key); if (v !== null) data[key] = v; }
     data.published = fd.get("published") === "true";
     const article = articleInput(data);
     if (article.meta.published && !canManageArticles(auth.actor)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });

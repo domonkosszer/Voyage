@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "template": "split",
+  "paper": "dark",
+  "font": "sans",
+  "accent": "cobalt",
+  "issueLabel": "Psychology",
+  "hero": {
+    "style": "masthead"
+  },
+  "sideVisual": {
+    "src": "cover",
+    "label": "FIG. 01 / STUDY",
+    "caption": "Nine states of overstimulation"
+  },
+  "signoff": {
+    "lead": "The world profits from your distraction.",
+    "headline": "VOYAGE begins when you take your attention back.",
+    "signature": "for the few."
+  }
+}

@@ -1,0 +1,1636 @@
+/* ==========================================================================
+   VOYAGE Editorial Shell — Scoped strictly to .voyage-editorial
+   Shared editorial spine distilled from DOPAMINE, VOYAGE-001 & TRAIL-FUN.
+   ========================================================================== */
+
+html:has(.voyage-editorial:not(.is-embedded)),
+body:has(.voyage-editorial:not(.is-embedded)) {
+  overflow-x: clip;
+  height: auto;
+  background: #f7f6f2;
+  transition: background 0.35s ease;
+}
+
+html:has(.voyage-editorial.is-dark:not(.is-embedded)),
+body:has(.voyage-editorial.is-dark:not(.is-embedded)) {
+  background: #080808;
+}
+
+.voyage-editorial {
+  --bg: #f7f6f2;
+  --ink: #101010;
+  --muted: color-mix(in srgb, var(--ink) 58%, transparent);
+  --accent: #193bff;
+  --accent-text: #193bff;
+  --rule: color-mix(in srgb, var(--ink) 22%, transparent);
+  --surface: color-mix(in srgb, var(--ink) 4%, var(--bg));
+  --margin: 3.6vw;
+  --bar: clamp(62px, 5.25vw, 96px);
+  --size: clamp(21px, 1.85vw, 34px);
+  --zoom: 1;
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --roman: Georgia, "Times New Roman", Times, serif;
+  --body: var(--roman);
+  --mono: "SFMono-Regular", ui-monospace, Consolas, "Liberation Mono", monospace;
+
+  color-scheme: light;
+  margin: -24px -24px;
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.35s ease, color 0.35s ease;
+}
+
+@media (min-width: 768px) {
+  .voyage-editorial {
+    margin: -40px -48px;
+  }
+}
+
+.voyage-editorial.is-dark {
+  --bg: #080808;
+  --ink: #f7f6f2;
+  --muted: color-mix(in srgb, var(--ink) 62%, transparent);
+  --accent: #3453ff;
+  --accent-text: #6a83ff;
+  --rule: color-mix(in srgb, var(--ink) 26%, transparent);
+  --surface: color-mix(in srgb, var(--ink) 6%, var(--bg));
+  color-scheme: dark;
+}
+
+/* Curated VOYAGE accent tokens (ready for Step 2 design.json) */
+.voyage-editorial[data-accent="monochrome"] {
+  --accent: var(--ink);
+  --accent-text: var(--ink);
+}
+
+.voyage-editorial[data-accent="signal"] {
+  --accent: #e0461b;
+  --accent-text: #e0461b;
+}
+
+.voyage-editorial.is-dark[data-accent="signal"] {
+  --accent: #ff5d2e;
+  --accent-text: #ff7952;
+}
+
+.voyage-editorial[data-accent="silver"] {
+  --accent: #6c727f;
+  --accent-text: #5a606c;
+}
+
+.voyage-editorial.is-dark[data-accent="silver"] {
+  --accent: #b7becb;
+  --accent-text: #d3d8e2;
+}
+
+.voyage-editorial.is-sans {
+  --body: var(--sans);
+}
+
+.voyage-editorial *,
+.voyage-editorial *::before,
+.voyage-editorial *::after {
+  box-sizing: border-box;
+}
+
+.voyage-editorial ::selection {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.voyage-editorial button,
+.voyage-editorial a {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.voyage-editorial button:focus-visible,
+.voyage-editorial a:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 4px;
+}
+
+.voyage-editorial button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.voyage-editorial svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.voyage-editorial .ve-defs {
+  width: 0;
+  height: 0;
+  position: absolute;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Sticky Editorial Bar
+   -------------------------------------------------------------------------- */
+.voyage-editorial .ve-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--bg);
+  padding-inline: var(--margin);
+  transition: background 0.35s ease;
+}
+
+.voyage-editorial .ve-bar {
+  height: var(--bar);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  position: relative;
+  border-bottom: 1px solid var(--rule);
+  font-size: clamp(14px, 1.08vw, 20px);
+}
+
+.voyage-editorial .ve-brand,
+.voyage-editorial .ve-back,
+.voyage-editorial .ve-tools,
+.voyage-editorial .ve-menu-btn,
+.voyage-editorial .ve-footer a {
+  display: flex;
+  align-items: center;
+  gap: 0.62em;
+}
+
+.voyage-editorial .ve-brand {
+  font-size: clamp(20px, 1.9vw, 38px);
+  font-weight: 750;
+  letter-spacing: -0.07em;
+  width: fit-content;
+  gap: 0.28em;
+}
+
+.voyage-editorial .ve-brand svg {
+  height: 1.24em;
+  width: 1.24em;
+  transition: transform 0.85s cubic-bezier(0.15, 0.88, 0.25, 1);
+}
+
+.voyage-editorial .ve-brand:hover svg {
+  transform: rotate(180deg);
+}
+
+.voyage-editorial .ve-back {
+  justify-self: center;
+  min-height: 42px;
+  transition: color 0.2s ease;
+}
+
+.voyage-editorial .ve-back svg,
+.voyage-editorial .ve-footer-back svg {
+  width: 1.5em;
+  height: 1.2em;
+  transform: rotate(180deg);
+  transition: translate 0.24s ease;
+}
+
+.voyage-editorial .ve-back:hover,
+.voyage-editorial .ve-brand:hover,
+.voyage-editorial .ve-tools button:hover,
+.voyage-editorial .ve-tools button[aria-expanded="true"],
+.voyage-editorial .ve-footer a:hover {
+  color: var(--accent-text);
+}
+
+.voyage-editorial .ve-back:hover svg,
+.voyage-editorial .ve-footer-back:hover svg {
+  translate: -0.3em 0;
+}
+
+.voyage-editorial .ve-tools {
+  justify-self: end;
+  gap: 2.2vw;
+}
+
+.voyage-editorial .ve-tools button {
+  min-height: 42px;
+  transition: color 0.2s ease;
+}
+
+.voyage-editorial .ve-type-btn {
+  font-size: 1.35em;
+  font-weight: 450;
+  letter-spacing: -0.055em;
+}
+
+.voyage-editorial .ve-menu-btn svg {
+  width: 1.48em;
+  height: 1.2em;
+}
+
+.voyage-editorial .ve-progress {
+  position: absolute;
+  height: 2px;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+/* Dropdown Panels (Aa Reading Settings & Contents) */
+.voyage-editorial .ve-panel {
+  position: absolute;
+  right: var(--margin);
+  top: 100%;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-top: 0;
+  max-height: calc(100dvh - var(--bar) - 16px);
+  overflow: auto;
+  padding: 0 1.25em;
+  box-shadow: 0 24px 36px rgba(0, 0, 0, 0.14);
+  animation: ve-appear 0.22s ease-out;
+}
+
+@keyframes ve-appear {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.voyage-editorial .ve-panel > * {
+  padding: 0.95em 0;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+
+.voyage-editorial .ve-panel > * + * {
+  border-top: 1px solid var(--rule);
+}
+
+.voyage-editorial .ve-panel [aria-current],
+.voyage-editorial .ve-panel [aria-pressed="true"]:not(.ve-theme-toggle) {
+  color: var(--accent-text);
+}
+
+.voyage-editorial .ve-reading-panel {
+  width: min(248px, 92vw);
+  font-size: 15px;
+}
+
+.voyage-editorial .ve-reading-row {
+  justify-content: space-between;
+}
+
+.voyage-editorial .ve-zoom-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
+.voyage-editorial .ve-zoom-controls button {
+  font-size: 1.25em;
+  min-width: 30px;
+  min-height: 30px;
+  display: grid;
+  place-items: center;
+}
+
+.voyage-editorial .ve-font-serif {
+  font-family: var(--roman);
+}
+
+.voyage-editorial .ve-theme-toggle {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.voyage-editorial .ve-theme-toggle::after {
+  content: "";
+  width: 1.1em;
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+
+.voyage-editorial .ve-chapters-panel {
+  width: min(400px, 92vw);
+}
+
+.voyage-editorial .ve-chapters-panel a {
+  font-size: clamp(18px, 1.35vw, 23px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  transition: color 0.18s ease;
+}
+
+.voyage-editorial .ve-chapters-panel a:hover {
+  color: var(--accent-text);
+}
+
+.voyage-editorial .ve-chapters-panel small {
+  font: 500 12px/1 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  flex: none;
+}
+
+/* --------------------------------------------------------------------------
+   Masthead — Giant Fit-Width Headline + Blue VOYAGE Star Invert Switch
+   -------------------------------------------------------------------------- */
+.voyage-editorial .ve-mast,
+.voyage-editorial .ve-body-wrap,
+.voyage-editorial .ve-footer {
+  margin-inline: var(--margin);
+}
+
+.voyage-editorial .ve-mast {
+  padding-top: clamp(22px, 3.2vw, 56px);
+  padding-bottom: clamp(24px, 3vw, 48px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.voyage-editorial .ve-name {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: clamp(12px, 1.4vw, 24px);
+}
+
+.voyage-editorial .ve-title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.voyage-editorial .ve-title {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(36px, 12vw, 210px);
+  line-height: 0.82;
+  letter-spacing: -0.055em;
+  margin-left: -0.045em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform-origin: left center;
+}
+
+.voyage-editorial .ve-title.is-wrapped {
+  white-space: normal;
+  text-wrap: balance;
+  line-height: 0.92;
+  margin-left: -0.02em;
+}
+
+.voyage-editorial .ve-star-switch {
+  width: clamp(46px, 8.8vw, 136px);
+  height: clamp(46px, 8.8vw, 136px);
+  flex: none;
+  margin-top: -0.5vw;
+  margin-right: -0.35vw;
+  color: var(--accent);
+  transition: transform 0.7s cubic-bezier(0.25, 0.78, 0.08, 1.06), color 0.35s ease;
+}
+
+.voyage-editorial .ve-star-switch:hover {
+  transform: rotate(92deg) scale(1.06);
+}
+
+.voyage-editorial.is-dark .ve-star-switch {
+  transform: rotate(-135deg);
+}
+
+.voyage-editorial.is-dark .ve-star-switch:hover {
+  transform: rotate(-43deg) scale(1.06);
+}
+
+.voyage-editorial .ve-credit {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5em;
+  margin-top: clamp(18px, 2vw, 34px);
+}
+
+.voyage-editorial .ve-excerpt {
+  margin: 0;
+  font-family: var(--roman);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(22px, 2.85vw, 52px);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  max-width: 28ch;
+  text-wrap: balance;
+}
+
+.voyage-editorial .ve-meta {
+  font: 500 clamp(11px, 0.88vw, 15px) / 1.35 var(--mono);
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  color: var(--muted);
+}
+
+.voyage-editorial .ve-meta > * + * {
+  display: flex;
+  align-items: center;
+}
+
+.voyage-editorial .ve-meta > * + *::before {
+  content: "";
+  background: currentColor;
+  width: 3px;
+  height: 3px;
+  margin: 0 1vw;
+  border-radius: 50%;
+}
+
+/* --------------------------------------------------------------------------
+   Asymmetric Editorial Body Grid (Numéro Berlin × VOYAGE rhythm)
+   -------------------------------------------------------------------------- */
+.voyage-editorial .ve-body-wrap {
+  padding-block: clamp(36px, 5vw, 88px) clamp(56px, 7vw, 120px);
+}
+
+.voyage-editorial .ve-editorial-grid {
+  display: grid;
+  grid-template-columns: 22% minmax(0, 1fr) 14%;
+  gap: 0 4vw;
+  align-items: start;
+}
+
+.voyage-editorial .ve-rail {
+  position: sticky;
+  top: calc(var(--bar) + 32px);
+  display: grid;
+  gap: 0.55em;
+  font: 500 clamp(11px, 0.85vw, 14px) / 1.45 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-top: 0.35em;
+}
+
+.voyage-editorial .ve-rail-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65em;
+  color: var(--accent-text);
+  font-weight: 600;
+  margin-bottom: 0.65em;
+}
+
+.voyage-editorial .ve-rail-tag::before {
+  content: "";
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.voyage-editorial .ve-rail-chapters {
+  margin-top: 1.8em;
+  padding-top: 1.4em;
+  border-top: 1px solid var(--rule);
+  display: grid;
+  gap: 0.65em;
+}
+
+.voyage-editorial .ve-rail-chapters a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7em;
+  font-family: var(--sans);
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: var(--muted);
+  transition: color 0.18s ease;
+}
+
+.voyage-editorial .ve-rail-chapters a:hover,
+.voyage-editorial .ve-rail-chapters a[aria-current="location"] {
+  color: var(--accent-text);
+}
+
+.voyage-editorial .ve-rail-chapters small {
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.04em;
+  opacity: 0.72;
+  flex: none;
+}
+
+.voyage-editorial .ve-content {
+  min-width: 0;
+  max-width: 38ch;
+  width: 100%;
+  font-size: calc(var(--size) * var(--zoom));
+}
+
+/* --------------------------------------------------------------------------
+   Scoped Article Typography Overrides inside .voyage-editorial
+   (Leaves Admin Preview's .article-body completely untouched!)
+   -------------------------------------------------------------------------- */
+.voyage-editorial .article-body {
+  font-family: var(--body);
+  font-size: calc(var(--size) * var(--zoom));
+  line-height: 1.36;
+  letter-spacing: -0.026em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.voyage-editorial .article-body p {
+  margin: 0;
+}
+
+.voyage-editorial .article-body > * + * {
+  margin-top: 1.05em;
+}
+
+.voyage-editorial .article-body p + p {
+  margin-top: 1.05em;
+}
+
+.voyage-editorial .article-body strong {
+  font-family: var(--sans);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.voyage-editorial .article-body em {
+  font-family: var(--roman);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.voyage-editorial.is-sans .article-body p em {
+  font-size: 1.08em;
+}
+
+.voyage-editorial .article-body a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+.voyage-editorial .article-body a:hover {
+  opacity: 0.72;
+}
+
+.voyage-editorial .article-body .article-tone-lead {
+  font-family: var(--roman);
+  font-style: italic;
+  font-size: 1.32em;
+  line-height: 1.24;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+
+.voyage-editorial .article-body .article-tone-note {
+  font-family: var(--mono);
+  font-size: clamp(12px, 0.92vw, 15px);
+  line-height: 1.55;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Chapter Headings with automatic (01) cobalt numbering */
+.voyage-editorial .article-body h1,
+.voyage-editorial .article-body h2,
+.voyage-editorial .article-body h3 {
+  font-family: var(--sans);
+  font-weight: 600;
+  color: var(--ink);
+  text-wrap: balance;
+  scroll-margin-top: calc(var(--bar) + 32px);
+}
+
+.voyage-editorial .article-body h1 {
+  font-size: clamp(32px, 3.8vw, 76px);
+  line-height: 0.96;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  margin-top: 1.6em;
+  margin-bottom: 0.55em;
+}
+
+.voyage-editorial .article-body h2 {
+  font-size: clamp(28px, 3.1vw, 62px);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  margin-top: 2.2em;
+  margin-bottom: 0.65em;
+  padding-top: 0.85em;
+  border-top: 1px solid var(--rule);
+}
+
+.voyage-editorial .article-body h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.voyage-editorial .article-body h2 em {
+  font-family: var(--roman);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: lowercase;
+  color: var(--accent-text);
+  font-size: 1.08em;
+}
+
+.voyage-editorial .article-body h2[data-no]::after {
+  content: attr(data-no);
+  display: inline-block;
+  vertical-align: top;
+  color: var(--accent-text);
+  font: 500 max(11px, 0.32em) / 1.25 var(--mono);
+  letter-spacing: -0.02em;
+  margin-left: 0.55em;
+}
+
+.voyage-editorial .article-body h3 {
+  font-size: clamp(22px, 2vw, 38px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  margin-top: 1.8em;
+  margin-bottom: 0.5em;
+}
+
+/* Editorial Pull Quotes */
+.voyage-editorial .article-body blockquote,
+.voyage-editorial .article-body .article-quote {
+  margin: 1.65em 0;
+  padding: 0.65em 0 0.65em 1.05em;
+  border-left: 2px solid var(--accent);
+  font-family: var(--roman);
+  font-style: italic;
+  font-size: clamp(30px, 3.6vw, 66px);
+  line-height: 1.02;
+  letter-spacing: -0.048em;
+  color: var(--ink);
+}
+
+.voyage-editorial .article-body blockquote em,
+.voyage-editorial .article-body .article-quote em {
+  color: var(--accent-text);
+}
+
+.voyage-editorial .article-body blockquote.article-align-center,
+.voyage-editorial .article-body .article-quote.article-align-center {
+  border-left: 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 1.1em 0.5em;
+}
+
+.voyage-editorial .article-body blockquote.article-align-right,
+.voyage-editorial .article-body .article-quote.article-align-right {
+  border-left: 0;
+  border-right: 2px solid var(--accent);
+  padding: 0.6em 1.15em 0.6em 0;
+}
+
+/* Inverted High-Contrast Statement Box (auto-flips with Paper Theme) */
+.voyage-editorial .article-body .article-statement {
+  margin: 2em 0;
+  padding: clamp(24px, 3vw, 48px);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: clamp(22px, 2vw, 38px);
+  line-height: 1.14;
+  letter-spacing: -0.04em;
+}
+
+.voyage-editorial .article-body .article-statement em {
+  color: var(--accent);
+  font-family: var(--roman);
+  font-style: italic;
+}
+
+/* Lists — clean hairline editorial rhythm */
+.voyage-editorial .article-body ul,
+.voyage-editorial .article-body ol {
+  margin: 1.2em 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.voyage-editorial .article-body ul li,
+.voyage-editorial .article-body ol li {
+  border-top: 1px solid var(--rule);
+  padding: 0.48em 0;
+  margin-top: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.7em;
+}
+
+.voyage-editorial .article-body ul li:last-child,
+.voyage-editorial .article-body ol li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.voyage-editorial .article-body ul li::before {
+  content: "✳";
+  color: var(--accent-text);
+  font: 500 0.58em/1 var(--sans);
+  flex: none;
+  translate: 0 -0.1em;
+}
+
+.voyage-editorial .article-body ol {
+  counter-reset: ve-ol;
+}
+
+.voyage-editorial .article-body ol li {
+  counter-increment: ve-ol;
+}
+
+.voyage-editorial .article-body ol li::before {
+  content: counter(ve-ol, decimal-leading-zero);
+  color: var(--accent-text);
+  font: 500 0.62em/1 var(--mono);
+  letter-spacing: 0.04em;
+  flex: none;
+}
+
+.voyage-editorial .article-body ul.article-align-center li,
+.voyage-editorial .article-body ol.article-align-center li {
+  justify-content: center;
+}
+
+/* Dividers */
+.voyage-editorial .article-body .article-divider--line {
+  margin: 2.2em 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.voyage-editorial .article-body .article-divider--marks {
+  margin: 2.4em 0;
+  text-align: center;
+  font: 600 12px/1 var(--mono);
+  letter-spacing: 0.45em;
+  color: var(--accent-text);
+}
+
+/* Figures & 2-Up Galleries — sharp print framing */
+.voyage-editorial .article-body .article-figure {
+  margin: 2.2em 0;
+}
+
+.voyage-editorial .article-body .article-figure--wide {
+  width: min(100%, 56rem);
+  margin-left: 0;
+  transform: none;
+}
+
+.voyage-editorial .article-body .article-figure img,
+.voyage-editorial .article-body .article-gallery__grid img {
+  border-radius: 0;
+  width: 100%;
+  display: block;
+}
+
+.voyage-editorial .article-body .article-figure figcaption,
+.voyage-editorial .article-body .article-gallery figcaption {
+  margin-top: 0.75rem;
+  text-align: left;
+  font: 500 clamp(11px, 0.85vw, 13px) / 1.4 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.voyage-editorial .article-body .article-gallery {
+  width: 100%;
+  margin: 2.2em 0;
+  margin-left: 0;
+  transform: none;
+}
+
+.voyage-editorial .article-body .article-gallery__grid {
+  gap: 1.2vw;
+}
+
+.voyage-editorial .article-body .article-spacer {
+  min-height: 1.1em;
+}
+
+/* --------------------------------------------------------------------------
+   Footer
+   -------------------------------------------------------------------------- */
+.voyage-editorial .ve-footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1.5em;
+  padding: clamp(28px, 3vw, 48px) 0;
+  border-top: 1px solid var(--rule);
+  font: 500 clamp(12px, 1vw, 17px) / 1.3 var(--mono);
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.voyage-editorial .ve-footer-back {
+  justify-self: start;
+}
+
+.voyage-editorial .ve-footer-next {
+  justify-self: center;
+  text-align: center;
+  gap: 0.55em;
+}
+
+.voyage-editorial .ve-footer-next span {
+  color: var(--muted);
+}
+
+.voyage-editorial .ve-footer-next strong {
+  font-family: var(--sans);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.voyage-editorial .ve-footer-next:hover strong {
+  color: var(--accent-text);
+}
+
+.voyage-editorial .ve-footer-top {
+  justify-self: end;
+}
+
+.voyage-editorial .ve-footer-top svg {
+  width: 1.45em;
+  height: 1.15em;
+  transform: rotate(-90deg);
+  transition: translate 0.24s ease;
+}
+
+.voyage-editorial .ve-footer-top:hover svg {
+  translate: 0 -0.25em;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Breakpoints
+   -------------------------------------------------------------------------- */
+@media (max-width: 980px) {
+  .voyage-editorial .ve-editorial-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .voyage-editorial .ve-rail {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6em 1.4em;
+    padding-top: 0;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .voyage-editorial .ve-rail-tag {
+    margin-bottom: 0;
+  }
+
+  .voyage-editorial .ve-rail-chapters {
+    display: none;
+  }
+
+  .voyage-editorial .ve-content {
+    max-width: 62ch;
+    margin-inline: auto;
+  }
+
+  .voyage-editorial .ve-credit {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .voyage-editorial .ve-meta {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 740px) {
+  .voyage-editorial {
+    --margin: 5vw;
+    --bar: 60px;
+    --size: clamp(18px, 4.7vw, 22px);
+  }
+
+  .voyage-editorial .ve-bar {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .voyage-editorial .ve-brand {
+    font-size: 19px;
+  }
+
+  .voyage-editorial .ve-back {
+    font-size: 13px;
+    gap: 6px;
+  }
+
+  .voyage-editorial .ve-back svg {
+    width: 17px;
+  }
+
+  .voyage-editorial .ve-tools {
+    gap: 4vw;
+  }
+
+  .voyage-editorial .ve-type-btn {
+    font-size: 18px;
+  }
+
+  .voyage-editorial .ve-menu-btn span {
+    display: none;
+  }
+
+  .voyage-editorial .ve-mast {
+    padding-top: 7vw;
+    padding-bottom: 6vw;
+  }
+
+  .voyage-editorial .ve-excerpt {
+    font-size: clamp(20px, 5.8vw, 30px);
+  }
+
+  .voyage-editorial .ve-meta {
+    font-size: 11px;
+  }
+
+  .voyage-editorial .ve-meta > * + *::before {
+    margin-inline: 2.4vw;
+  }
+
+  .voyage-editorial .article-body blockquote,
+  .voyage-editorial .article-body .article-quote {
+    font-size: clamp(24px, 7vw, 34px);
+  }
+
+  .voyage-editorial .ve-footer {
+    grid-template-columns: 1fr auto;
+    row-gap: 1.4em;
+  }
+
+  .voyage-editorial .ve-footer-next {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: start;
+    text-align: left;
+    padding-bottom: 1em;
+    border-bottom: 1px solid var(--rule);
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voyage-editorial,
+  .voyage-editorial * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   Step 2 — Embedded Admin Preview Mode, Archetypes & Growing Directive Library
+   ========================================================================== */
+.voyage-editorial.is-embedded {
+  margin: 0;
+  min-height: 0;
+  --margin: 28px;
+  --bar: 58px;
+  --size: 19px;
+}
+
+.voyage-editorial.is-embedded .ve-header {
+  position: relative;
+}
+
+.voyage-editorial.is-embedded .ve-rail,
+.voyage-editorial.is-embedded .ve-split-visual {
+  position: static;
+}
+
+/* Simulated Mobile Preview inside Admin Desktop Browser */
+.voyage-editorial.is-preview-mobile {
+  --margin: 20px;
+  --bar: 56px;
+  --size: 18px;
+}
+
+.voyage-editorial.is-preview-mobile .ve-editorial-grid,
+.voyage-editorial.is-preview-mobile .ve-split-grid,
+.voyage-editorial.is-preview-mobile[data-template="letter"] .ve-editorial-grid {
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+.voyage-editorial.is-preview-mobile .ve-credit {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.voyage-editorial.is-preview-mobile .ve-rail-chapters,
+.voyage-editorial.is-preview-mobile .ve-menu-btn span {
+  display: none;
+}
+
+.voyage-editorial.is-preview-mobile .ve-brand {
+  font-size: 18px;
+}
+
+.voyage-editorial.is-preview-mobile .ve-back {
+  font-size: 13px;
+}
+
+.voyage-editorial.is-preview-mobile .ve-star-switch {
+  width: 44px;
+  height: 44px;
+}
+
+.voyage-editorial.is-preview-mobile .ve-footer {
+  grid-template-columns: 1fr auto;
+}
+
+.voyage-editorial.is-preview-mobile .ve-footer-next {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-self: start;
+}
+
+/* --------------------------------------------------------------------------
+   Full-Bleed Hero (inspired by VOYAGE-001 & TRAIL-FUN)
+   -------------------------------------------------------------------------- */
+.voyage-editorial .ve-hero {
+  position: relative;
+  height: clamp(340px, 46vw, 72svh);
+  background: #141414;
+  color: #f7f6f2;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.voyage-editorial .ve-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.08) brightness(0.76);
+  transition: transform 0.6s ease, filter 0.45s ease;
+}
+
+.voyage-editorial .ve-hero.is-clean .ve-hero-img {
+  filter: contrast(1.04) brightness(0.95);
+}
+
+.voyage-editorial .ve-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(8, 8, 8, 0.22) 0%,
+    rgba(8, 8, 8, 0.08) 45%,
+    rgba(8, 8, 8, 0.56) 100%
+  );
+}
+
+.voyage-editorial .ve-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(24px, 3.6vw, 56px) var(--margin) clamp(38px, 5vw, 72px);
+  transition: opacity 0.4s ease;
+}
+
+.voyage-editorial .ve-hero.is-clean .ve-hero-overlay {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.voyage-editorial .ve-hero-title {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(44px, 11vw, 180px);
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.voyage-editorial .ve-hero-sub {
+  margin: 0.45em 0 0;
+  font-family: var(--roman);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(20px, 2.8vw, 48px);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  max-width: 28ch;
+}
+
+.voyage-editorial .ve-hero-toggle {
+  position: absolute;
+  top: clamp(18px, 2.8vw, 38px);
+  right: var(--margin);
+  z-index: 3;
+  width: clamp(44px, 7vw, 96px);
+  height: clamp(44px, 7vw, 96px);
+  color: var(--accent);
+  transition: transform 0.65s cubic-bezier(0.22, 0.85, 0.23, 1), color 0.3s ease;
+}
+
+.voyage-editorial .ve-hero-toggle:hover {
+  transform: rotate(95deg) scale(1.06);
+}
+
+.voyage-editorial .ve-hero.is-clean .ve-hero-toggle {
+  transform: rotate(140deg) scale(0.75);
+  color: #ffffff;
+}
+
+.voyage-editorial .ve-rip {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: clamp(20px, 2.8vw, 52px);
+  fill: var(--bg);
+  z-index: 3;
+  pointer-events: none;
+  transition: fill 0.35s ease;
+}
+
+/* Minimal Masthead variant */
+.voyage-editorial[data-hero="minimal"] .ve-mast {
+  padding-top: clamp(28px, 4vw, 64px);
+  text-align: center;
+}
+
+.voyage-editorial[data-hero="minimal"] .ve-name {
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.voyage-editorial[data-hero="minimal"] .ve-star-switch {
+  width: clamp(36px, 4.4vw, 64px);
+  height: clamp(36px, 4.4vw, 64px);
+  margin: 0;
+}
+
+.voyage-editorial[data-hero="minimal"] .ve-credit {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.voyage-editorial[data-hero="minimal"] .ve-meta {
+  justify-content: center;
+}
+
+/* --------------------------------------------------------------------------
+   Field Report Telemetry Bar (inspired by TRAIL-FUN)
+   -------------------------------------------------------------------------- */
+.voyage-editorial .ve-telemetry {
+  margin-inline: var(--margin);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  border-bottom: 1px solid var(--rule);
+}
+
+.voyage-editorial .ve-telemetry-item {
+  padding: clamp(16px, 2vw, 28px) clamp(12px, 1.5vw, 24px) clamp(16px, 2vw, 28px) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.voyage-editorial .ve-telemetry-item + .voyage-editorial .ve-telemetry-item {
+  border-left: 1px solid var(--rule);
+}
+
+.voyage-editorial .ve-telemetry-label {
+  font: 500 clamp(10px, 0.8vw, 13px) / 1.2 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.voyage-editorial .ve-telemetry-value {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(22px, 2.5vw, 44px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* --------------------------------------------------------------------------
+   Interactive VOYAGE Issue Stamp (inspired by VOYAGE-001)
+   -------------------------------------------------------------------------- */
+.voyage-editorial .ve-stamp {
+  width: clamp(128px, 14vw, 220px);
+  aspect-ratio: 265 / 160;
+  color: var(--accent-text);
+  transform: rotate(11deg);
+  position: relative;
+  transition: transform 0.35s cubic-bezier(0.15, 0.83, 0.3, 1);
+  justify-self: end;
+}
+
+.voyage-editorial .ve-stamp:hover {
+  transform: rotate(6deg) scale(1.05);
+}
+
+.voyage-editorial .ve-stamp.is-stamped {
+  animation: ve-stamp-hit 0.48s cubic-bezier(0.22, 0.85, 0.23, 1);
+}
+
+@keyframes ve-stamp-hit {
+  0% { transform: rotate(11deg) scale(1); }
+  45% { transform: rotate(3deg) scale(1.26); }
+  75% { transform: rotate(12deg) scale(0.92); }
+  100% { transform: rotate(11deg) scale(1); }
+}
+
+.voyage-editorial .ve-stamp svg {
+  overflow: visible;
+}
+
+/* --------------------------------------------------------------------------
+   Archetype Layout Variations
+   -------------------------------------------------------------------------- */
+
+/* 02 — Split Essay (like DOPAMINE: prose left, sticky registration plate right) */
+.voyage-editorial .ve-split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 48%) minmax(0, 46%);
+  justify-content: space-between;
+  align-items: start;
+  gap: 4vw;
+}
+
+.voyage-editorial .ve-split-grid .ve-content {
+  max-width: none;
+}
+
+.voyage-editorial .ve-split-visual {
+  position: sticky;
+  top: calc(var(--bar) + 32px);
+  margin: 0;
+}
+
+.voyage-editorial .ve-plate {
+  position: relative;
+  width: 100%;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.voyage-editorial .ve-plate img {
+  width: 100%;
+  height: auto;
+  max-height: calc(100svh - var(--bar) - 120px);
+  object-fit: cover;
+  display: block;
+}
+
+/* Four corner registration crosshairs from DOPAMINE.html */
+.voyage-editorial .ve-plate i {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.voyage-editorial .ve-plate i::before,
+.voyage-editorial .ve-plate i::after {
+  content: "";
+  position: absolute;
+  inset: 7px 0;
+  background: var(--ink);
+}
+
+.voyage-editorial .ve-plate i::after {
+  transform: rotate(90deg);
+}
+
+.voyage-editorial .ve-plate i:nth-of-type(odd) { left: 10px; }
+.voyage-editorial .ve-plate i:nth-of-type(even) { right: 10px; }
+.voyage-editorial .ve-plate i:nth-of-type(-n+2) { top: 10px; }
+.voyage-editorial .ve-plate i:nth-of-type(n+3) { bottom: 10px; }
+
+.voyage-editorial .ve-plate-cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1em;
+  padding-top: 0.85em;
+  font: 500 clamp(11px, 0.82vw, 13px) / 1.35 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* 03 — Origin Letter (3-column: Meta left | Prose center | VOYAGE Stamp right) */
+.voyage-editorial[data-template="letter"] .ve-editorial-grid {
+  grid-template-columns: 22% minmax(0, 56%) 18%;
+  gap: 0 2vw;
+}
+
+.voyage-editorial[data-template="letter"] .ve-content {
+  --size: clamp(22px, 2.05vw, 38px);
+  max-width: 34ch;
+}
+
+.voyage-editorial[data-template="letter"] .ve-letter-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding-top: 0.25em;
+}
+
+/* 04 — Manifesto (centered high-drama Numéro typography, wide negative space) */
+.voyage-editorial .ve-manifesto-grid {
+  max-width: 42ch;
+  margin-inline: auto;
+  padding-block: clamp(16px, 3vw, 48px);
+}
+
+.voyage-editorial .ve-manifesto-grid .ve-content {
+  max-width: none;
+  --size: clamp(24px, 2.2vw, 40px);
+}
+
+/* --------------------------------------------------------------------------
+   Step 2 New Editorial Directives (Blue Ink Circle, Manifesto Band, Sequence, Stat)
+   -------------------------------------------------------------------------- */
+
+/* Inline Hand-Drawn Blue Ink Circle ((word)) */
+.voyage-editorial .article-ink-mark {
+  position: relative;
+  display: inline-block;
+  padding-inline: 0.14em;
+  white-space: nowrap;
+  font-family: var(--roman);
+  font-style: italic;
+}
+
+.voyage-editorial .article-ink-ring {
+  position: absolute;
+  left: -10%;
+  width: 120%;
+  height: 138%;
+  top: -17%;
+  pointer-events: none;
+  transform: rotate(-5deg);
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+
+.voyage-editorial .article-ink-mark:hover .article-ink-ring path {
+  stroke-dasharray: 440;
+  animation: ve-ink-draw 0.65s ease-out;
+}
+
+@keyframes ve-ink-draw {
+  from { stroke-dashoffset: 440; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Full-Bleed Inverted Manifesto Band (:::manifesto) */
+.voyage-editorial .article-body .article-manifesto {
+  margin: clamp(36px, 5vw, 72px) 0;
+  padding: clamp(32px, 4.8vw, 68px) clamp(24px, 4vw, 56px);
+  background: var(--ink);
+  color: var(--bg);
+  position: relative;
+}
+
+.voyage-editorial .article-body .article-manifesto__head {
+  font-family: var(--sans);
+  font-weight: 650;
+  font-size: clamp(32px, 5.2vw, 88px);
+  line-height: 0.94;
+  letter-spacing: -0.052em;
+  text-transform: uppercase;
+  margin-bottom: 0.55em;
+  text-wrap: balance;
+}
+
+.voyage-editorial .article-body .article-manifesto__head em {
+  font-family: var(--roman);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: lowercase;
+  font-size: 1.12em;
+  color: var(--accent);
+}
+
+.voyage-editorial .article-body .article-manifesto__copy {
+  font-family: var(--body);
+  font-size: clamp(19px, 1.45vw, 26px);
+  line-height: 1.38;
+  letter-spacing: -0.02em;
+  color: var(--bg);
+}
+
+.voyage-editorial .article-body .article-manifesto__copy + .article-manifesto__copy {
+  margin-top: 0.9em;
+}
+
+/* Editorial ✳ Sequence Flow List (:::sequence) */
+.voyage-editorial .article-body .article-sequence {
+  margin: 1.35em 0;
+  padding: 0.7em 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--roman);
+  font-style: italic;
+  font-size: 1.32em;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.voyage-editorial .article-body .article-sequence li {
+  display: inline;
+  border: 0;
+  padding: 0;
+  transition: color 0.2s ease;
+}
+
+.voyage-editorial .article-body .article-sequence li:hover {
+  color: var(--accent-text);
+}
+
+.voyage-editorial .article-body .article-sequence li::before {
+  display: none;
+}
+
+.voyage-editorial .article-body .article-sequence li + li::before {
+  content: "✳";
+  display: inline-block;
+  margin: 0 0.45em;
+  vertical-align: 0.14em;
+  font: normal 0.52em var(--sans);
+  color: var(--accent-text);
+}
+
+/* Big Editorial Stat / Clock Callout (::stat[03:15 | Label | Detail]) */
+.voyage-editorial .article-body .article-stat {
+  margin: clamp(32px, 4.5vw, 64px) 0;
+  padding: clamp(24px, 3.6vw, 48px);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.voyage-editorial .article-body .article-stat__cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1em;
+  padding-bottom: 0.85em;
+  border-bottom: 1px solid color-mix(in srgb, var(--bg) 26%, transparent);
+  font: 500 clamp(11px, 0.85vw, 14px) / 1.3 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.voyage-editorial .article-body .article-stat__value {
+  margin-top: 0.14em;
+  text-align: center;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(54px, 12vw, 180px);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   Closing Sign-Off Band (design.signoff)
+   -------------------------------------------------------------------------- */
+.voyage-editorial .ve-signoff {
+  margin-inline: var(--margin);
+  padding: clamp(44px, 6vw, 96px) 0 clamp(56px, 7vw, 110px);
+  border-top: 1px solid var(--rule);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.voyage-editorial .ve-signoff-lead {
+  margin: 0 0 0.9em;
+  font-family: var(--body);
+  font-size: clamp(18px, 1.8vw, 34px);
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  color: var(--muted);
+}
+
+.voyage-editorial .ve-signoff-head {
+  margin: 0 auto;
+  max-width: 18ch;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: clamp(32px, 6.2vw, 108px);
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+}
+
+.voyage-editorial .ve-signoff-sig {
+  margin: 1.4em 0 0;
+  font-family: var(--roman);
+  font-style: italic;
+  font-size: clamp(22px, 2.6vw, 44px);
+  letter-spacing: -0.04em;
+  color: var(--accent-text);
+}
+
+@media (max-width: 980px) {
+  .voyage-editorial .ve-split-grid,
+  .voyage-editorial[data-template="letter"] .ve-editorial-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .voyage-editorial .ve-split-visual {
+    position: static;
+    order: -1;
+  }
+
+  .voyage-editorial[data-template="letter"] .ve-letter-aside {
+    align-items: flex-start;
+  }
+
+  .voyage-editorial .ve-stamp {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 740px) {
+  .voyage-editorial .ve-hero {
+    height: clamp(280px, 56svh, 92vw);
+  }
+
+  .voyage-editorial .ve-telemetry {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

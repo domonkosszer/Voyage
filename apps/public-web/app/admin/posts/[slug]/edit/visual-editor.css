@@ -223,3 +223,84 @@
   font-size: 12px;
   color: #4b5058;
 }
+
+
+/* Step 2 VOYAGE Editorial Blocks inside Visual Editor */
+.voyage-visual-content .voyage-ink-mark {
+  display: inline-block;
+  padding: 0 0.28em;
+  border: 1.5px solid #193bff;
+  border-radius: 999px;
+  color: #193bff;
+  font-style: italic;
+}
+
+.voyage-visual-content .voyage-manifesto-band {
+  margin: 2em 0;
+  padding: 1.6rem 1.8rem;
+  background: #080808;
+  color: #f7f6f2;
+  border-left: 4px solid #3453ff;
+}
+
+.voyage-visual-content .voyage-manifesto-band p:first-child {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  margin-bottom: 0.7em;
+}
+
+.voyage-visual-content .voyage-sequence-list {
+  list-style: none;
+  padding-left: 0;
+  font-style: italic;
+  font-size: 1.18em;
+}
+
+.voyage-visual-content .voyage-sequence-list li {
+  display: inline;
+}
+
+.voyage-visual-content .voyage-sequence-list li p {
+  display: inline;
+}
+
+.voyage-visual-content .voyage-sequence-list li + li::before {
+  content: " ✳ ";
+  color: #193bff;
+  font-style: normal;
+  font-size: 0.75em;
+}
+
+.voyage-editor-stat__grid {
+  display: grid;
+  grid-template-columns: minmax(110px, 160px) 1fr;
+  gap: 10px;
+  align-items: center;
+}
+
+.voyage-editor-stat__value {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  text-align: center;
+  border: 1px solid #d4d6db;
+  border-radius: 8px;
+  background: #080808;
+  color: #f7f6f2;
+  padding: 10px;
+}
+
+.voyage-editor-stat__meta {
+  display: grid;
+  gap: 6px;
+}
+
+.voyage-editor-stat__meta .voyage-editor-media__caption {
+  margin-top: 0;
+  text-align: left;
+}

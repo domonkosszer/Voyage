@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "template": "letter",
+  "paper": "light",
+  "font": "serif",
+  "accent": "cobalt",
+  "issueLabel": "Manifesto",
+  "showStamp": true,
+  "hero": {
+    "style": "fullbleed",
+    "image": "/blog/swim.jpg",
+    "caption": "Swimmers silhouetted against the surface",
+    "tornEdge": true
+  },
+  "signoff": {
+    "lead": "Your compass? Your nose. Your heart.",
+    "headline": "Are you moving?",
+    "signature": "for the few."
+  }
+}

@@ -19,7 +19,21 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode {
       else if (mark.type === "italic") el = <em key={`${key}-i`}>{el}</em>;
       else if (mark.type === "underline") el = <u key={`${key}-u`}>{el}</u>;
       else if (mark.type === "strike") el = <s key={`${key}-s`}>{el}</s>;
-      else if (mark.type === "link" && typeof mark.attrs?.href === "string") {
+      else if (mark.type === "inkCircle") {
+        el = (
+          <span key={`${key}-ink`} className="article-ink-mark">
+            {el}
+            <svg
+              className="article-ink-ring"
+              aria-hidden="true"
+              viewBox="0 0 160 60"
+              preserveAspectRatio="none"
+            >
+              <path d="M134 9C78 -5 5 11 4 34S141 63 155 28C165 3 82 -1 36 16" />
+            </svg>
+          </span>
+        );
+      } else if (mark.type === "link" && typeof mark.attrs?.href === "string") {
         const href = mark.attrs.href;
         const external = /^https?:\/\//i.test(href);
         el = (
@@ -39,6 +53,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode {
 
 export function ArticleContent({ content }: { content: string }) {
   const blocks = parseArticleBlocks(content);
+  let chapterIndex = 0;
 
   return (
     <div className="article-body">
@@ -74,7 +89,15 @@ export function ArticleContent({ content }: { content: string }) {
           case "heading": {
             const cls = alignClass(block.align);
             if (block.level === 1) return <h1 key={key} className={cls}>{renderInline(block.text, key)}</h1>;
-            if (block.level === 2) return <h2 key={key} className={cls}>{renderInline(block.text, key)}</h2>;
+            if (block.level === 2) {
+              chapterIndex += 1;
+              const no = String(chapterIndex).padStart(2, "0");
+              return (
+                <h2 key={key} id={`chapter-${chapterIndex}`} data-no={`(${no})`} className={cls}>
+                  {renderInline(block.text, key)}
+                </h2>
+              );
+            }
             return <h3 key={key} className={cls}>{renderInline(block.text, key)}</h3>;
           }
 
@@ -93,6 +116,42 @@ export function ArticleContent({ content }: { content: string }) {
                 {block.lines.map((line, lIdx) => (
                   <p key={`${key}-s-${lIdx}`}>{renderInline(line, `${key}-s-${lIdx}`)}</p>
                 ))}
+              </aside>
+            );
+
+          case "manifesto":
+            return (
+              <section key={key} className={`article-manifesto ${alignClass(block.align)}`}>
+                {block.lines.map((line, lIdx) => (
+                  <p
+                    key={`${key}-m-${lIdx}`}
+                    className={lIdx === 0 ? "article-manifesto__head" : "article-manifesto__copy"}
+                  >
+                    {renderInline(line, `${key}-m-${lIdx}`)}
+                  </p>
+                ))}
+              </section>
+            );
+
+          case "sequenceList":
+            return (
+              <ul key={key} className={`article-sequence ${alignClass(block.align)}`}>
+                {block.items.map((item, iIdx) => (
+                  <li key={`${key}-seq-${iIdx}`}>{renderInline(item, `${key}-seq-${iIdx}`)}</li>
+                ))}
+              </ul>
+            );
+
+          case "stat":
+            return (
+              <aside key={key} className="article-stat">
+                {(block.label || block.detail) && (
+                  <div className="article-stat__cap">
+                    <span>{block.label}</span>
+                    {block.detail && <span>{block.detail}</span>}
+                  </div>
+                )}
+                <div className="article-stat__value">{block.value}</div>
               </aside>
             );
 

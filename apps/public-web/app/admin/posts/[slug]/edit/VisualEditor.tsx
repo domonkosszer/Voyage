@@ -8,7 +8,9 @@ import {
   AlignLeft,
   AlignRight,
   Bold,
+  Circle,
   Columns2,
+  Hash,
   Image as ImageIcon,
   Italic,
   Link2,
@@ -17,6 +19,7 @@ import {
   Minus,
   Quote,
   Redo2,
+  Sparkles,
   Square,
   Strikethrough,
   Underline as UnderlineIcon,
@@ -28,7 +31,11 @@ import {
   ArticleAlign,
   ArticleGallery,
   ArticleImage,
+  ArticleStat,
+  BulletListStyle,
   EditorialDivider,
+  InkCircleMark,
+  ManifestoBand,
   ParagraphToneExt,
   StatementBox,
 } from "./editor-extensions";
@@ -60,7 +67,11 @@ export default function VisualEditor({ content, onChange }: { content: string; o
       }),
       ArticleAlign,
       ParagraphToneExt,
+      InkCircleMark,
+      BulletListStyle,
       StatementBox,
+      ManifestoBand,
+      ArticleStat,
       EditorialDivider,
       ArticleImage,
       ArticleGallery,
@@ -107,7 +118,7 @@ export default function VisualEditor({ content, onChange }: { content: string; o
 
   const currentAlign = (): TextAlign => {
     if (!editor) return "left";
-    for (const type of ["paragraph", "heading", "blockquote", "statementBox", "bulletList", "orderedList"]) {
+    for (const type of ["paragraph", "heading", "blockquote", "statementBox", "manifestoBand", "bulletList", "orderedList"]) {
       const a = editor.getAttributes(type).textAlign;
       if (a === "center" || a === "right") return a;
     }
@@ -157,6 +168,9 @@ export default function VisualEditor({ content, onChange }: { content: string; o
             {btn("italic", "Kursiv (Italic)", !!editor?.isActive("italic"), !editor?.can().chain().focus().toggleItalic().run(), () => editor?.chain().focus().toggleItalic().run(), <Italic size={15} />)}
             {btn("underline", "Unterstrichen (Underline)", !!editor?.isActive("underline"), !editor?.can().chain().focus().toggleUnderline().run(), () => editor?.chain().focus().toggleUnderline().run(), <UnderlineIcon size={15} />)}
             {btn("strike", "Durchgestrichen", !!editor?.isActive("strike"), !editor?.can().chain().focus().toggleStrike().run(), () => editor?.chain().focus().toggleStrike().run(), <Strikethrough size={15} />)}
+            {btn("ink-circle", "VOYAGE Blauer Ink-Circle Marker ((wort))", !!editor?.isActive("inkCircle"), !editor, () => editor?.chain().focus().toggleInkCircle().run(), (
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#193bff]"><Circle size={13} /> Kreis</span>
+            ))}
             {btn("link", "Link setzen / bearbeiten", !!editor?.isActive("link"), !editor, () => {
               if (!editor) return;
               const current = editor.getAttributes("link").href as string | undefined;
@@ -216,13 +230,22 @@ export default function VisualEditor({ content, onChange }: { content: string; o
         <div className="voyage-tb-group">
           <span className="voyage-tb-label">Bausteine</span>
           <div className="voyage-tb-row">
-            {btn("ul", "Aufzählungsliste", !!editor?.isActive("bulletList"), !editor, () => editor?.chain().focus().toggleBulletList().run(), <List size={15} />)}
+            {btn("ul", "Aufzählungsliste", !!editor?.isActive("bulletList") && editor?.getAttributes("bulletList").listStyle !== "sequence", !editor, () => editor?.chain().focus().toggleBulletList().run(), <List size={15} />)}
+            {btn("seq", "✳ Flow-Liste (inline mit VOYAGE Stern getrennt)", !!editor?.isActive("bulletList") && editor?.getAttributes("bulletList").listStyle === "sequence", !editor, () => editor?.chain().focus().toggleSequenceList().run(), (
+              <span className="text-xs font-semibold">✳ Flow</span>
+            ))}
             {btn("ol", "Nummerierte Liste", !!editor?.isActive("orderedList"), !editor, () => editor?.chain().focus().toggleOrderedList().run(), <ListOrdered size={15} />)}
             {btn("quote", "Editorial Pull-Quote (großes Zitat in Georgia kursiv)", !!editor?.isActive("blockquote"), !editor, () => editor?.chain().focus().toggleBlockquote().run(), (
               <span className="inline-flex items-center gap-1 text-xs"><Quote size={13} /> Zitat</span>
             ))}
-            {btn("statement", "Dark Statement-Box (#1b1f24 VOYAGE Block)", !!editor?.isActive("statementBox"), !editor, () => editor?.chain().focus().toggleStatementBox().run(), (
+            {btn("statement", "Statement-Box (invertierter Block)", !!editor?.isActive("statementBox"), !editor, () => editor?.chain().focus().toggleStatementBox().run(), (
               <span className="inline-flex items-center gap-1 text-xs"><Square size={12} fill="currentColor" /> Statement</span>
+            ))}
+            {btn("manifesto", "Full-Bleed Manifesto-Band (erste Zeile = Riesen-Headline)", !!editor?.isActive("manifestoBand"), !editor, () => editor?.chain().focus().toggleManifestoBand().run(), (
+              <span className="inline-flex items-center gap-1 text-xs"><Sparkles size={12} /> Manifesto</span>
+            ))}
+            {btn("stat", "Big Stat / Clock Callout (z. B. 03:15)", false, !editor, () => editor?.chain().focus().insertArticleStat().run(), (
+              <span className="inline-flex items-center gap-1 text-xs"><Hash size={12} /> Stat</span>
             ))}
             {btn("div-line", "Trennlinie einfügen", false, !editor, () => editor?.chain().focus().insertEditorialDivider("line").run(), (
               <span className="inline-flex items-center gap-1 text-xs"><Minus size={14} /> Linie</span>

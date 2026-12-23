@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "template": "manifesto",
+  "paper": "dark",
+  "font": "serif",
+  "accent": "cobalt",
+  "issueLabel": "Manifesto",
+  "hero": {
+    "style": "masthead"
+  },
+  "signoff": {
+    "lead": "This journey will be long. Very long. It may never end.",
+    "headline": "Light is not a guarantee. Only a direction.",
+    "signature": "for the few."
+  }
+}

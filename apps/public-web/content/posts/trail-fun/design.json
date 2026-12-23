@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "template": "field",
+  "paper": "light",
+  "font": "serif",
+  "accent": "cobalt",
+  "issueLabel": "Field notes",
+  "showStamp": true,
+  "hero": {
+    "style": "fullbleed",
+    "image": "cover",
+    "tornEdge": true
+  },
+  "telemetry": [
+    {
+      "label": "Distance",
+      "value": "22 KM"
+    },
+    {
+      "label": "Elevation",
+      "value": "+1300 M"
+    },
+    {
+      "label": "Finish",
+      "value": "03:15"
+    }
+  ],
+  "signoff": {
+    "lead": "Go find your next adventure.",
+    "headline": "It might be gone if you wait too long…",
+    "signature": "for the few."
+  }
+}
