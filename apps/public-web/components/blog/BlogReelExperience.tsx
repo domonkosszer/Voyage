@@ -68,11 +68,16 @@ function createFilmEngine(
   initialCanvas: HTMLCanvasElement,
   stories: ReelStory[],
   storyImgs: (HTMLImageElement | HTMLCanvasElement)[],
-  swimImg: HTMLImageElement | null
+  swimImg: HTMLImageElement | null,
+  options?: { compact?: boolean }
 ) {
   let canvas = initialCanvas;
+  const compact = Boolean(options?.compact);
+  const texScale = compact ? 0.5 : 1;
   const W = 1440;
   const H = 1152;
+  const texW = Math.round(W * texScale);
+  const texH = Math.round(H * texScale);
   const rim = 106;
   const gap = 21;
   const count = stories.length;
@@ -111,7 +116,7 @@ function createFilmEngine(
   });
 
   function art(id: number, scan = 7) {
-    const out = paper(W - 2 * gap, H - 2 * rim);
+    const out = paper(Math.round((W - 2 * gap) * texScale), Math.round((H - 2 * rim) * texScale));
     const c = out.getContext("2d")!;
     const w = out.width;
     const h = out.height;
@@ -157,8 +162,9 @@ function createFilmEngine(
   }
 
   function exposure(photo: HTMLCanvasElement, id: number) {
-    const out = paper(W, H);
+    const out = paper(texW, texH);
     const c = out.getContext("2d")!;
+    if (texScale !== 1) c.scale(texScale, texScale);
     const numStr = (id + 1).toString().padStart(2, "0");
     c.fillStyle = "#151412";
     c.fillRect(0, 0, W, H);
@@ -166,7 +172,7 @@ function createFilmEngine(
     c.beginPath();
     c.roundRect(gap, rim, W - 2 * gap, H - 2 * rim, 9);
     c.clip();
-    c.drawImage(photo, gap, rim);
+    c.drawImage(photo, 0, 0, photo.width, photo.height, gap, rim, W - 2 * gap, H - 2 * rim);
     c.restore();
     for (let row = 0; row < 2; row++) {
       const y = row ? H - 49 : 49;
@@ -323,8 +329,8 @@ function createFilmEngine(
         for (let i = 0; i < data.length - 12; i += 12) {
           const dx = x(i + 12) - x(i);
           const dy = y(i + 12) - y(i);
-          c.setTransform(dx + 1.3, dy, (x(i + 6) - x(i)) / H, (y(i + 6) - y(i)) / H, x(i), y(i));
-          c.drawImage(frames[slot], data[i + 4] * W, 0, (W * 12) / data.length + 1, H, 0, 0, 1, H);
+          c.setTransform(dx + 1.3, dy, (x(i + 6) - x(i)) / texH, (y(i + 6) - y(i)) / texH, x(i), y(i));
+          c.drawImage(frames[slot], data[i + 4] * texW, 0, (texW * 12) / data.length + 1, texH, 0, 0, 1, texH);
         }
       },
     };
@@ -333,7 +339,8 @@ function createFilmEngine(
   const artSet = stories.map((_, id) => art(id));
   const frames = artSet.map((a, id) => exposure(a, id));
   const flipbookBase = frames.length;
-  if (dopamineIndex >= 0) {
+  const enableFlipbook = !compact && dopamineIndex >= 0;
+  if (enableFlipbook) {
     for (let i = 0; i < 9; i++) {
       frames.push(i === 7 ? frames[dopamineIndex] : exposure(art(dopamineIndex, i), dopamineIndex));
     }
@@ -356,7 +363,7 @@ function createFilmEngine(
     frames.length = 0;
   }
 
-  const slices = 128;
+  const slices = compact ? 64 : 128;
   const mesh = new Float32Array((slices + 1) * 12);
   let bounds: FilmBounds[] = [];
 
@@ -374,22 +381,33 @@ function createFilmEngine(
     if (!render) return;
     render.start(s);
     const aspect = canvas.width / Math.max(1, canvas.height);
+    const isMobilePortrait = compact && aspect < 1.2;
     const small = clamp((1.95 - aspect) * 0.8, 0, 1);
-    const width = 0.396 + small * 0.49;
-    const height = Math.min(0.666 + small * 0.02, width * aspect * 0.95);
+    const width = isMobilePortrait ? clamp(0.68 - Math.max(0, aspect - 0.75) * 0.22, 0.56, 0.68) : 0.396 + small * 0.49;
+    const height = isMobilePortrait
+      ? Math.min(0.46, width * aspect * 0.82)
+      : Math.min(0.666 + small * 0.02, width * aspect * 0.95);
     const tension = clamp(s.speed, -1, 1);
-    const wave = (1 - small * 0.68) * (0.124 + tension * 0.019);
+    const wave = isMobilePortrait
+      ? 0.022 + tension * 0.01
+      : (1 - small * 0.68) * (0.124 + tension * 0.019);
 
     function point(u: number, side: number): EdgePoint {
-      const z = 1 + 0.64 * (1 - Math.exp(-u * u * 1.64));
-      const x0 = u * width * (1 + 0.07 * u * u);
+      const z = isMobilePortrait
+        ? 1 + 0.2 * (1 - Math.exp(-u * u * 1.15))
+        : 1 + 0.64 * (1 - Math.exp(-u * u * 1.64));
+      const x0 = u * width * (1 + (isMobilePortrait ? 0.02 : 0.07) * u * u);
       const x = x0 / z;
-      const q = x * 8.15 - 0.2 * small + 0.45 + 0.097 * Math.sin(s.time * 0.65) + tension * 0.75;
+      const q = isMobilePortrait
+        ? x * 3.6 + 0.32 + 0.06 * Math.sin(s.time * 0.65) + tension * 0.42
+        : x * 8.15 - 0.2 * small + 0.45 + 0.097 * Math.sin(s.time * 0.65) + tension * 0.75;
       const pull = Math.exp(-((x + 0.5 - s.mx) ** 2) * 33) * s.energy;
       const lift =
         pull * (s.my - 0.5) * 0.18 + (s.pull || 0) * (0.035 + 0.115 * Math.exp(-((x + 0.5 - s.mx) ** 2) * 14));
-      const scale = 1 + (z - 1) * 0.28;
-      const turn = 0.035 * Math.cos(q) * (1 - small * 0.42) + 0.026 * tension;
+      const scale = 1 + (z - 1) * (isMobilePortrait ? 0.14 : 0.28);
+      const turn = isMobilePortrait
+        ? 0.012 * Math.cos(q) + 0.016 * tension
+        : 0.035 * Math.cos(q) * (1 - small * 0.42) + 0.026 * tension;
       const X = x0 + side * turn * z;
       const Y = (wave * Math.sin(q) + 0.003 - lift) * z - side * height * 0.5 * scale * (1 + 0.085 * pull);
       return { X, Y, z, x: 0.5 + X / z, y: 0.5 - Y / z };
@@ -418,7 +436,7 @@ function createFilmEngine(
       if (edges.length === 2) bounds.push([k, edges[0], edges[1]]);
       const id = mod(k, count);
       const slot =
-        dopamineIndex >= 0 && id === dopamineIndex && s.energy > 0.2 && k === s.hover
+        enableFlipbook && id === dopamineIndex && s.energy > 0.2 && k === s.hover
           ? flipbookBase + Math.min(8, Math.floor(s.u * 9))
           : id;
       render.part(mesh, id, slot);
@@ -445,6 +463,7 @@ export function BlogReelExperience({ stories }: { stories: ReelStory[] }) {
 
     const hoverDevice = window.matchMedia("(hover:hover)");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const isMobile = window.innerWidth <= 740 || !hoverDevice.matches;
 
     const state: FilmState = { position: 0, time: 0, speed: 0, mx: 0.5, my: 0.5, energy: 0, hover: 0, u: 0.5, invert: 0 };
     const stage = $(".vr-stage");
@@ -733,7 +752,7 @@ export function BlogReelExperience({ stories }: { stories: ReelStory[] }) {
       const canvas = film.getCanvas();
       rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      const scale = Math.min(window.devicePixelRatio || 1, 2, 3200 / rect.width);
+      const scale = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2, 3200 / rect.width);
       canvas.width = Math.round(rect.width * scale);
       canvas.height = Math.round(rect.height * scale);
       dragWidth = rect.width * (rect.width < 750 ? 0.72 : 0.32);
@@ -1144,19 +1163,22 @@ export function BlogReelExperience({ stories }: { stories: ReelStory[] }) {
     async function setup() {
       select(0);
       const storyImgs = await Promise.all(
-        stories.map((s) =>
-          s.coverUrl
-            ? loadImage(s.coverUrl).catch(() => makeFallbackImage(s.title))
-            : Promise.resolve(makeFallbackImage(s.title))
-        )
+        stories.map((s) => {
+          if (!s.coverUrl) return Promise.resolve(makeFallbackImage(s.title));
+          const url =
+            isMobile && s.coverUrl.startsWith("/api/blog/") && s.coverUrl.endsWith("/cover")
+              ? `${s.coverUrl}?w=900`
+              : s.coverUrl;
+          return loadImage(url).catch(() => makeFallbackImage(s.title));
+        })
       );
       const hasVoyage = stories.some((s) => s.slug === "voyage");
       const swimImg = hasVoyage ? await loadImage("/blog/swim.jpg").catch(() => null) : null;
       if (cancelled) return;
 
       const canvasEl = $<HTMLCanvasElement>(".vr-film");
-      film = createFilmEngine(canvasEl, stories, storyImgs, swimImg);
-      photos = film.artSet.map((c) => c.toDataURL("image/jpeg", 0.94));
+      film = createFilmEngine(canvasEl, stories, storyImgs, swimImg, { compact: isMobile });
+      photos = film.artSet.map((c) => c.toDataURL("image/jpeg", isMobile ? 0.82 : 0.94));
       printEl.append(new Image());
 
       stories.forEach((s, i) => {

@@ -1510,7 +1510,8 @@ body:has(.voyage-editorial.is-dark:not(.is-embedded)) {
   letter-spacing: -0.03em;
 }
 
-.voyage-editorial .article-body .article-sequence li {
+.voyage-editorial .article-body .article-sequence li,
+.voyage-editorial .article-body .article-sequence li:last-child {
   display: inline;
   border: 0;
   padding: 0;
@@ -1632,5 +1633,33 @@ body:has(.voyage-editorial.is-dark:not(.is-embedded)) {
 
   .voyage-editorial .ve-telemetry {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile/Touch: prevent iOS/Android from turning U+2733 (✳) into a green color emoji */
+@media (hover: none), (pointer: coarse), (max-width: 740px) {
+  .voyage-editorial .article-body ul:not(.article-sequence) li::before {
+    content: "";
+    display: inline-block;
+    font-size: 1em;
+    width: 0.58em;
+    height: 0.58em;
+    background-color: var(--accent-text);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07' stroke='%23000' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07' stroke='%23000' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E") center / contain no-repeat;
+    translate: 0 0.04em;
+  }
+
+  .voyage-editorial .article-body .article-sequence li + li::before {
+    content: "";
+    display: inline-block;
+    font-size: 1em;
+    width: 0.52em;
+    height: 0.52em;
+    margin: 0 0.34em;
+    vertical-align: 0.1em;
+    background-color: var(--accent-text);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07' stroke='%23000' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07' stroke='%23000' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E") center / contain no-repeat;
   }
 }
