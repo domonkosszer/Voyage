@@ -5,6 +5,7 @@ import Link from "next/link";
 import "@/app/(site)/blog/blog-reel.css";
 
 export type ReelStory = {
+  issueNumber: number;
   title: string;
   polaroidTitle: string;
   slug: string;
@@ -165,7 +166,7 @@ function createFilmEngine(
     const out = paper(texW, texH);
     const c = out.getContext("2d")!;
     if (texScale !== 1) c.scale(texScale, texScale);
-    const numStr = (id + 1).toString().padStart(2, "0");
+    const numStr = String(stories[id]?.issueNumber ?? id + 1).padStart(2, "0");
     c.fillStyle = "#151412";
     c.fillRect(0, 0, W, H);
     c.save();
@@ -576,7 +577,7 @@ export function BlogReelExperience({ stories }: { stories: ReelStory[] }) {
     const tabs = stories.map((s, i) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.innerHTML = "<span>" + "<i></i>".repeat(11) + "</span>" + num(i + 1);
+      b.innerHTML = "<span>" + "<i></i>".repeat(11) + "</span>" + num(s.issueNumber);
       b.setAttribute("aria-label", "Show " + s.title);
       b.onclick = () => go(nearest(i));
       scaleControl.append(b);
@@ -612,7 +613,7 @@ export function BlogReelExperience({ stories }: { stories: ReelStory[] }) {
       if (mod(k) === selected) return;
       selected = mod(k);
       const s = stories[selected];
-      countEl.textContent = num(selected + 1) + " / " + num(count);
+      countEl.textContent = num(s.issueNumber) + " / " + num(count);
       timeEl.textContent = s.date;
       currentSpan.textContent = s.title;
       captionP.textContent = s.line;
@@ -625,7 +626,7 @@ export function BlogReelExperience({ stories }: { stories: ReelStory[] }) {
       const s = stories[selected];
       const printImg = printEl.querySelector("img");
       if (printImg && photos[selected]) printImg.src = photos[selected];
-      dialogMeta.textContent = "VOYAGE   /   " + num(selected + 1) + "   —   " + s.date;
+      dialogMeta.textContent = "VOYAGE   /   " + num(s.issueNumber) + "   —   " + s.date;
       dialogQuote.textContent = "“" + s.quote + "”";
       dialogTitle.textContent = s.title;
       readLink.href = "/blog/" + s.slug;
@@ -680,6 +681,9 @@ export function BlogReelExperience({ stories }: { stories: ReelStory[] }) {
       listEl.hidden = !isIndex;
       over = false;
       go(Math.round(aim), true);
+      if (!isIndex) {
+        window.scrollTo(0, 0);
+      }
       if (isTable) {
         arrange?.(true);
       } else if (isIndex) {
@@ -932,7 +936,7 @@ export function BlogReelExperience({ stories }: { stories: ReelStory[] }) {
         const titleSpan = document.createElement("span");
         titleSpan.textContent = stories[i].polaroidTitle;
         const small = document.createElement("small");
-        small.textContent = num(i + 1);
+        small.textContent = num(stories[i].issueNumber);
         label.append(titleSpan, small);
 
         el.append(frame, label);
@@ -1187,7 +1191,7 @@ export function BlogReelExperience({ stories }: { stories: ReelStory[] }) {
         row.className = "entry";
         const span = document.createElement("span");
         span.className = "meta";
-        span.textContent = num(i + 1);
+        span.textContent = num(s.issueNumber);
         const thumb = document.createElement("img");
         thumb.alt = "";
         thumb.className = "thumb";

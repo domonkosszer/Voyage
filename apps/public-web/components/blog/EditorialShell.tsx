@@ -25,7 +25,6 @@ export type EditorialShellProps = {
   dateIso: string;
   author?: string;
   category?: string;
-  readingTimeMinutes: number;
   issueNumber?: string;
   coverUrl?: string | null;
   nextStory?: EditorialNextStory | null;
@@ -139,7 +138,6 @@ export function EditorialShell({
   dateIso,
   author,
   category,
-  readingTimeMinutes,
   issueNumber,
   coverUrl,
   nextStory,
@@ -563,7 +561,6 @@ export function EditorialShell({
                 <div className="ve-meta">
                   <span>Words by {displayAuthor}</span>
                   <time dateTime={dateIso}>{dateLabel}</time>
-                  <span>{readingTimeMinutes} min read</span>
                 </div>
               </div>
             </div>
@@ -618,7 +615,6 @@ export function EditorialShell({
                     </div>
                     <time dateTime={dateIso}>{dateLabel}</time>
                     <span>Words by {displayAuthor}</span>
-                    <span>{readingTimeMinutes} min read</span>
                     {showStamp && (
                       <div style={{ marginTop: "1.4em" }}>
                         <VoyagePostalStamp issueNumber={issueNumber} dateIso={dateIso} ringId={stampRingId} />
@@ -637,7 +633,6 @@ export function EditorialShell({
                   </div>
                   <time dateTime={dateIso}>{dateLabel}</time>
                   <span>Words by {displayAuthor}</span>
-                  <span>{readingTimeMinutes} min read</span>
 
                   {chapters.length > 0 && (
                     <nav className="ve-rail-chapters" aria-label="Chapters">

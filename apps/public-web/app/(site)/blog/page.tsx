@@ -46,8 +46,13 @@ function toPolaroidTitle(post: Post): string {
 
 export default async function BlogIndexPage() {
   const posts = getAllPosts();
+  const chronological = [...posts].sort(
+    (a, b) => a.meta.date.localeCompare(b.meta.date) || a.slug.localeCompare(b.slug)
+  );
+  const issueNumberBySlug = new Map(chronological.map((p, idx) => [p.slug, idx + 1]));
 
   const stories: ReelStory[] = posts.map((post) => ({
+    issueNumber: issueNumberBySlug.get(post.slug) ?? 1,
     title: post.meta.title.toUpperCase(),
     polaroidTitle: toPolaroidTitle(post),
     slug: post.slug,

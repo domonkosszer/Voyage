@@ -456,7 +456,6 @@ export default function ClientEditor({
               dateLabel={form.date}
               dateIso={form.date}
               category={form.category}
-              readingTimeMinutes={Math.max(1, Math.round(form.content.trim().split(/\s+/).filter(Boolean).length / 200))}
               coverUrl={cover ? URL.createObjectURL(cover) : image || null}
               design={design}
             >

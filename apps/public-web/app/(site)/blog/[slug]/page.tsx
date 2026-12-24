@@ -38,17 +38,6 @@ function formatEditorialDate(iso: string): string {
   return `${day} ${month} ${year}`;
 }
 
-function estimateReadingMinutes(markdown: string): number {
-  const plain = markdown
-    .replace(/^:::[a-z-]+(?:\s+[a-z-]+)?$/gim, " ")
-    .replace(/^:::$/gm, " ")
-    .replace(/^::[a-z-]+\[[^\]]*\]$/gim, " ")
-    .replace(/^::[a-z-]+$/gim, " ")
-    .replace(/[#*_~`>|[\]()]/g, " ");
-  const words = plain.trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.round(words / 200));
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const post = getPostBySlug((await params).slug);
   return post
@@ -87,7 +76,6 @@ export default async function BlogPostPage({ params }: PageProps) {
       dateIso={meta.date}
       author={meta.author}
       category={meta.category}
-      readingTimeMinutes={estimateReadingMinutes(content)}
       issueNumber={issueNumber}
       coverUrl={coverUrl}
       design={design}

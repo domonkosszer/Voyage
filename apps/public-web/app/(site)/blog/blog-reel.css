@@ -998,6 +998,35 @@ body:has(.voyage-reel dialog[open]) {
   .voyage-reel h2 { font-size: 5.5svh; }
 }
 
+/* Lock viewport strictly to 100% height in Reel & Table modes so vertical scroll / white gap below never occurs */
+html:has(.voyage-reel:not(.index-open)),
+body:has(.voyage-reel:not(.index-open)) {
+  height: 100svh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior-y: none;
+}
+
+.voyage-reel:not(.index-open) {
+  height: 100svh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior-y: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.voyage-reel:not(.index-open) header {
+  flex: none;
+}
+
+.voyage-reel:not(.index-open) main {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .voyage-reel * {
     animation: none !important;
