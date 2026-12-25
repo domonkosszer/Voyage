@@ -24,13 +24,29 @@ const CURATED_QUOTES: Record<string, { quote: string; polaroidTitle: string; lin
 };
 
 function deriveQuote(post: Post): string {
+  const fromDesign = post.design?.previewQuote?.trim();
+  if (fromDesign) return fromDesign;
   const curated = CURATED_QUOTES[post.slug]?.quote;
   if (curated) return curated;
   if (post.meta.excerpt?.trim()) return post.meta.excerpt.trim();
   const firstLine = post.content
     .split("\n")
-    .map((line) => line.replace(/^[#>*\-\s:]+/, "").replace(/[*_+~`]/g, "").trim())
-    .find((line) => line.length >= 12 && !line.startsWith("image[") && !line.startsWith("gallery[") && !line.startsWith("divider") && !line.startsWith("space"));
+    .map((line) => line.trim())
+    .filter(
+      (line) =>
+        line.length > 0 &&
+        !line.startsWith(":::") &&
+        !line.startsWith("::") &&
+        !line.startsWith("#")
+    )
+    .map((line) =>
+      line
+        .replace(/^[-*+>\s]+/, "")
+        .replace(/\(\(([^)]+)\)\)/g, "$1")
+        .replace(/[*_+~`]/g, "")
+        .trim()
+    )
+    .find((line) => line.length >= 12);
   return firstLine || post.meta.title;
 }
 

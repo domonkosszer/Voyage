@@ -18,6 +18,7 @@ export type ArticleDesign = {
   font: EditorialFont;
   accent: EditorialAccent;
   issueLabel?: string;
+  previewQuote?: string;
   showStamp?: boolean;
   hero: {
     style: EditorialHeroStyle;
@@ -151,6 +152,7 @@ export function sanitizeArticleDesign(
       : fallback.accent;
 
   const issueLabel = obj.issueLabel === undefined ? fallback.issueLabel : cleanText(obj.issueLabel, 60);
+  const previewQuote = obj.previewQuote === undefined ? fallback.previewQuote : cleanText(obj.previewQuote, 240);
   const showStamp = typeof obj.showStamp === "boolean" ? obj.showStamp : Boolean(fallback.showStamp);
 
   const rawHero = obj.hero && typeof obj.hero === "object" && !Array.isArray(obj.hero)
@@ -231,6 +233,7 @@ export function sanitizeArticleDesign(
     font,
     accent,
     ...(issueLabel ? { issueLabel } : {}),
+    ...(previewQuote ? { previewQuote } : {}),
     ...(showStamp ? { showStamp: true } : {}),
     hero,
     ...(sideVisual ? { sideVisual } : {}),

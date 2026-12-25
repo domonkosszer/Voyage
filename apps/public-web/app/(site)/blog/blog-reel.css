@@ -998,16 +998,16 @@ body:has(.voyage-reel dialog[open]) {
   .voyage-reel h2 { font-size: 5.5svh; }
 }
 
-/* Lock viewport strictly to 100% height in Reel & Table modes so vertical scroll / white gap below never occurs */
-html:has(.voyage-reel:not(.index-open)),
-body:has(.voyage-reel:not(.index-open)) {
+/* Lock viewport strictly to 100% height in Reel (and single-screen Table) modes so vertical scroll / white gap below never occurs */
+html:has(.voyage-reel:not(.index-open):not(.table-scroll)),
+body:has(.voyage-reel:not(.index-open):not(.table-scroll)) {
   height: 100svh;
   height: 100dvh;
   overflow: hidden;
   overscroll-behavior-y: none;
 }
 
-.voyage-reel:not(.index-open) {
+.voyage-reel:not(.index-open):not(.table-scroll) {
   height: 100svh;
   height: 100dvh;
   min-height: 0;
@@ -1017,14 +1017,34 @@ body:has(.voyage-reel:not(.index-open)) {
   flex-direction: column;
 }
 
-.voyage-reel:not(.index-open) header {
+.voyage-reel:not(.index-open):not(.table-scroll) header {
   flex: none;
 }
 
-.voyage-reel:not(.index-open) main {
+.voyage-reel:not(.index-open):not(.table-scroll) main {
   flex: 1;
   height: auto;
   min-height: 0;
+}
+
+/* Growing scrollable Table canvas when there are many stories */
+.voyage-reel.table-scroll main {
+  height: auto;
+  min-height: calc(100svh - clamp(64px, 9svh, 98px));
+}
+
+.voyage-reel.table-scroll .vr-desk {
+  overflow: visible;
+}
+
+.voyage-reel.table-scroll .vr-surface {
+  touch-action: pan-y;
+}
+
+@media (max-width: 740px) {
+  .voyage-reel.table-scroll main {
+    min-height: calc(100svh - 92px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

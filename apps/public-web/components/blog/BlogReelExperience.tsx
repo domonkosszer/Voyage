@@ -673,6 +673,10 @@ export function BlogReelExperience({ stories }: { stories: ReelStory[] }) {
       tableMode = isTable;
       tableBtn.setAttribute("aria-pressed", String(isTable));
       deskEl.hidden = !isTable;
+      if (!isTable) {
+        container.classList.remove("table-scroll");
+        surfaceEl.style.minHeight = "";
+      }
       indexMode = isIndex;
       container.classList.toggle("index-open", isIndex);
       reelBtn.setAttribute("aria-pressed", String(!isIndex && !isTable));
@@ -1038,60 +1042,93 @@ export function BlogReelExperience({ stories }: { stories: ReelStory[] }) {
         if (more && tableMode && !cancelled) deskRaf = requestAnimationFrame(move);
       }
 
-      function computeLayout(narrow: boolean): [number, number, number, number][] {
+      function computeLayout(narrow: boolean): {
+        positions: [number, number, number, number][];
+        cols: number;
+        rows: number;
+      } {
         if (count === 4) {
-          return narrow
-            ? [
-                [0.272, 0.26, -9, 0.45],
-                [0.724, 0.3, 8, 0.425],
-                [0.277, 0.72, 6, 0.425],
-                [0.716, 0.735, -8, 0.45],
-              ]
-            : [
-                [0.164, 0.42, -10, 0.283],
-                [0.389, 0.61, 7, 0.25],
-                [0.624, 0.38, -7, 0.283],
-                [0.837, 0.59, 10, 0.247],
-              ];
+          return {
+            cols: narrow ? 2 : 4,
+            rows: narrow ? 2 : 1,
+            positions: narrow
+              ? [
+                  [0.272, 0.26, -9, 0.45],
+                  [0.724, 0.3, 8, 0.425],
+                  [0.277, 0.72, 6, 0.425],
+                  [0.716, 0.735, -8, 0.45],
+                ]
+              : [
+                  [0.164, 0.42, -10, 0.283],
+                  [0.389, 0.61, 7, 0.25],
+                  [0.624, 0.38, -7, 0.283],
+                  [0.837, 0.59, 10, 0.247],
+                ],
+          };
         }
-        const cols = narrow ? 2 : Math.min(4, Math.max(2, Math.ceil(count / 2)));
+        const cols = narrow ? 2 : Math.min(4, Math.max(2, count <= 3 ? count : count <= 6 ? 3 : 4));
         const rows = Math.ceil(count / cols);
-        return Array.from({ length: count }, (_, idx) => {
+        const positions: [number, number, number, number][] = Array.from({ length: count }, (_, idx) => {
           const col = idx % cols;
           const row = Math.floor(idx / cols);
-          const x = (col + 0.5) / cols;
-          const y = rows === 1 ? (idx % 2 === 0 ? 0.42 : 0.58) : (row + 0.5) / rows;
-          const angle = (idx % 2 === 0 ? -1 : 1) * (6 + (idx % 3) * 2.5);
-          const size = narrow ? 0.42 : Math.max(0.2, Math.min(0.28, 0.9 / cols));
+          const rowItems = row === rows - 1 ? count - row * cols : cols;
+          const offsetX = rowItems < cols ? (cols - rowItems) / (2 * cols) : 0;
+          const jitterX = ((idx % 3) - 1) * (narrow ? 0.014 : 0.018);
+          const jitterY = rows === 1 ? 0 : (col % 2 === 0 ? -1 : 1) * (0.045 / rows);
+          const x = clamp(offsetX + (col + 0.5) / cols + jitterX, 0.14, 0.86);
+          const y = rows === 1 ? (idx % 2 === 0 ? 0.42 : 0.58) : (row + 0.5) / rows + jitterY;
+          const angle = (idx % 2 === 0 ? -1 : 1) * (5.5 + (idx % 3) * 2.2);
+          const size = narrow ? 0.43 : Math.max(0.21, Math.min(0.265, 0.92 / cols));
           return [x, y, angle, size];
         });
+        return { positions, cols, rows };
       }
 
       function doArrange(enter = false) {
+        // Measure base single-screen viewport height before expanding for many rows
+        container.classList.remove("table-scroll");
+        surfaceEl.style.minHeight = "";
         width = surfaceEl.clientWidth;
-        height = surfaceEl.clientHeight;
-        if (!width || !height) return;
+        const baseHeight = surfaceEl.clientHeight;
+        if (!width || !baseHeight) return;
+
         const narrow = window.innerWidth <= window.innerHeight;
-        const layout = computeLayout(narrow);
+        const { positions: layout, rows } = computeLayout(narrow);
+        const sampleSize = layout[0]?.[3] ?? (narrow ? 0.43 : 0.23);
+        const cardW = Math.min(width * sampleSize, narrow ? 210 : 340);
+        const rowPitch = narrow ? Math.max(230, Math.round(cardW * 1.48)) : Math.max(290, Math.round(cardW * 1.06));
+        const neededHeight = count > 4 ? rows * rowPitch + 48 : baseHeight;
+        const scrollable = count > 4 && neededHeight > baseHeight + 12;
+
+        if (scrollable) {
+          container.classList.add("table-scroll");
+          surfaceEl.style.minHeight = `${neededHeight}px`;
+          height = neededHeight;
+        } else {
+          height = baseHeight;
+        }
+
         order.forEach((i, j) => {
           const c = cards[i];
           const el = c.el;
           const [x, y, angle, size] = layout[j];
           const old = el.style.transform;
-          el.style.width = Math.min(width * size, height * (narrow ? 0.36 : 0.68)) + "px";
+          const maxCardHeightBound = scrollable ? rowPitch * (narrow ? 0.78 : 1.05) : height * (narrow ? 0.36 : 0.68);
+          el.style.width = Math.min(width * size, maxCardHeightBound) + "px";
           el.style.zIndex = String(++z);
           Object.assign(c, { x, y, rotation: angle + Math.random() * 5 - 2.5, vx: 0, vy: 0, spin: 0 });
           place(c);
+          const enterY = scrollable ? Math.max(0, c.y * height - 90) : 0;
           animate(
             el,
             [
               {
-                transform: enter ? `translate(${width * (0.2 + 0.2 * (j % 4))}px,0) translate(-50%,0) scale(.7)` : old,
+                transform: enter ? `translate(${width * (0.2 + 0.2 * (j % 4))}px,${enterY}px) translate(-50%,0) scale(.7)` : old,
                 opacity: enter ? 0 : 1,
               },
               { transform: el.style.transform, opacity: 1 },
             ],
-            550 + j * 85
+            550 + Math.min(j, 8) * 70
           );
         });
       }

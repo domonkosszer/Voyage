@@ -2,8 +2,10 @@
 
 import { useRef, useState } from "react";
 import {
+  Check,
   ChevronDown,
   ChevronUp,
+  Copy,
   Download,
   Image as ImageIcon,
   Palette,
@@ -12,6 +14,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
+import { VOYAGE_AI_DIRECTOR_PROMPT } from "@/lib/article-ai-prompt";
 import {
   DEFAULT_ARTICLE_DESIGN,
   EDITORIAL_ACCENTS,
@@ -39,7 +42,18 @@ export function ArtDirectionPanel({
   const [pasteOpen, setPasteOpen] = useState(false);
   const [pasteText, setPasteText] = useState("");
   const [importStatus, setImportStatus] = useState("");
+  const [promptCopied, setPromptCopied] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleCopyPrompt = async () => {
+    try {
+      await navigator.clipboard.writeText(VOYAGE_AI_DIRECTOR_PROMPT);
+      setPromptCopied(true);
+      window.setTimeout(() => setPromptCopied(false), 2200);
+    } catch {
+      setImportStatus("Clipboard-Zugriff blockiert – bitte Prompt manuell kopieren.");
+    }
+  };
 
   const update = (patch: Partial<ArticleDesign>) => {
     onChange({ ...design, ...patch });
@@ -146,6 +160,15 @@ export function ArtDirectionPanel({
               e.target.value = "";
             }}
           />
+          <button
+            type="button"
+            onClick={handleCopyPrompt}
+            className="inline-flex items-center gap-1 rounded-md border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium text-neutral-800 hover:bg-neutral-50"
+            title="Fertigen Art-Director-Prompt für ChatGPT/Claude/Agents in die Zwischenablage kopieren"
+          >
+            {promptCopied ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
+            {promptCopied ? "Prompt kopiert!" : "Copy AI Prompt"}
+          </button>
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
@@ -474,6 +497,20 @@ export function ArtDirectionPanel({
               </div>
             </div>
           )}
+
+          {/* Preview Overlay Quote (shown on /blog before clicking Read story) */}
+          <div className="border-t border-neutral-100 pt-4">
+            <label className="grid gap-1 text-xs font-medium text-neutral-700">
+              Preview-Quote (Zwischenseite auf /blog)
+              <input
+                type="text"
+                value={design.previewQuote || ""}
+                placeholder="Großes Zitat auf der /blog-Preview-Zwischenseite (leer = Excerpt, ohne Anführungszeichen)"
+                onChange={(e) => update({ previewQuote: e.target.value || undefined })}
+                className="rounded border border-neutral-300 px-2.5 py-1.5 text-xs"
+              />
+            </label>
+          </div>
 
           {/* 4. Optional Telemetry & Closing Sign-Off */}
           <div className="grid gap-4 border-t border-neutral-100 pt-4 md:grid-cols-2">
