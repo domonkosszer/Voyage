@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import sharp from "sharp";
 import { requireAdmin } from "@/lib/admin-auth";
+import { validCollectionSlug } from "@/lib/collections";
 
 export const runtime = "nodejs";
 
@@ -22,7 +23,7 @@ export async function POST(req: Request) {
       );
     }
 
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ||
+    if (!validCollectionSlug(slug) ||
         !fs.existsSync(path.join(process.cwd(), "public", "content", "collections", `${slug}.json`))) {
       return NextResponse.json({ error: "Unknown collection" }, { status: 400 });
     }
@@ -83,7 +84,8 @@ export async function POST(req: Request) {
       );
     }
 
-    const filePath = path.join(finalDir, filename);
+    // Runtime uploads are outside the build's file tracing inputs.
+    const filePath = path.join(/* turbopackIgnore: true */ finalDir, filename);
 
     await sharp(buffer)
       .resize({

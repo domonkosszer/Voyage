@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 import { requireAdmin } from "@/lib/admin-auth";
+import { validCollectionSlug } from "@/lib/collections";
 
 function getCollectionPath(slug: string) {
   return path.join(
@@ -21,6 +22,7 @@ export async function GET(
   if (denied) return denied;
   try {
     const { slug } = await context.params;
+    if (!validCollectionSlug(slug)) return NextResponse.json({ error: "Invalid slug" }, { status: 400 });
     const filePath = getCollectionPath(slug);
 
     if (!fs.existsSync(filePath)) {
@@ -48,14 +50,10 @@ export async function PUT(
   try {
     const body = await req.json();
 
-      if (!body.slug || !body.title) {
-          return NextResponse.json(
-              { error: "Slug and title are required" },
-              { status: 400 }
-          );
-      }
-
-      const { slug } = await context.params;
+    const { slug } = await context.params;
+    if (!validCollectionSlug(slug) || body?.slug !== slug || !body.title || !Array.isArray(body.products)) {
+      return NextResponse.json({ error: "Invalid collection" }, { status: 400 });
+    }
     const filePath = getCollectionPath(slug);
 
     if (!fs.existsSync(filePath)) {
@@ -81,6 +79,7 @@ export async function DELETE(
     if (denied) return denied;
     try {
         const { slug } = await context.params;
+        if (!validCollectionSlug(slug)) return NextResponse.json({ error: "Invalid slug" }, { status: 400 });
         const filePath = getCollectionPath(slug);
 
         const mediaDir = path.join(

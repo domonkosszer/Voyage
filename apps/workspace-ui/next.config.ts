@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  turbopack: { root: __dirname },
   async rewrites() {
     return [
       // API → Spring Boot
@@ -9,11 +10,6 @@ const nextConfig: NextConfig = {
         destination: "http://localhost:8080/api/:path*",
       },
 
-      // Auth → Spring Boot (Form Login / Logout)
-      {
-        source: "/login",
-        destination: "http://localhost:8080/login",
-      },
       {
         source: "/logout",
         destination: "http://localhost:8080/logout",

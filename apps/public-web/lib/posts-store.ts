@@ -6,7 +6,7 @@ import {
   DEFAULT_ARTICLE_DESIGN,
   sanitizeArticleDesign,
   type ArticleDesign,
-} from "./article-design";
+} from "./article-design.ts";
 
 export type Article = {
   slug: string;

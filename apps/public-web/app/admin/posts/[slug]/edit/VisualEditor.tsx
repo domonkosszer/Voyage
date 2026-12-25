@@ -251,7 +251,7 @@ export default function VisualEditor({ content, onChange }: { content: string; o
               <span className="inline-flex items-center gap-1 text-xs"><Minus size={14} /> Linie</span>
             ))}
             {btn("div-marks", "Kapitel-Marker (///) einfügen", false, !editor, () => editor?.chain().focus().insertEditorialDivider("marks").run(), (
-              <span className="text-xs font-bold tracking-widest">///</span>
+              <span className="text-xs font-bold tracking-widest">{"///"}</span>
             ))}
           </div>
         </div>

@@ -6,6 +6,9 @@ import com.voyage.workspace.inventory.MovementReason;
 import com.voyage.workspace.products.SkuRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+import com.voyage.workspace.products.Sku;
+import java.util.HashMap;
+import java.util.TreeMap;
 
 @Service
 public class OrderService {
@@ -26,22 +29,26 @@ public class OrderService {
             throw new IllegalArgumentException("Order must have at least 1 item");
         }
 
-        // 1) Stock check first (fail fast)
+        // Check the combined demand while retaining individual lines and their prices.
+        var quantities = new TreeMap<Long, Long>();
         for (var item : req.items()) {
-            var sku = skuRepo.findById(item.skuId())
-                    .orElseThrow(() -> new IllegalArgumentException("Unknown skuId: " + item.skuId()));
-
-            if (!sku.isActive()) {
-                throw new IllegalArgumentException("SKU is inactive: " + sku.getId());
-            }
-
-            int current = movementRepo.currentStock(sku.getId());
+            if (item == null || item.skuId() == null) throw new IllegalArgumentException("Missing skuId");
             if (item.qty() <= 0) throw new IllegalArgumentException("qty must be > 0");
+            quantities.merge(item.skuId(), (long) item.qty(), Long::sum);
+        }
 
-            if (current < item.qty()) {
+        // All orders lock in SKU order so concurrent checkouts cannot spend the same stock.
+        var skus = new HashMap<Long, Sku>();
+        for (var entry : quantities.entrySet()) {
+            var sku = skuRepo.lockForStockChange(entry.getKey())
+                    .orElseThrow(() -> new IllegalArgumentException("Unknown skuId: " + entry.getKey()));
+            if (!sku.isActive()) throw new IllegalArgumentException("SKU is inactive: " + sku.getId());
+            long current = movementRepo.currentStock(sku.getId());
+            if (current < entry.getValue()) {
                 throw new IllegalArgumentException("Insufficient stock for skuId=" + sku.getId()
-                        + " (current=" + current + ", requested=" + item.qty() + ")");
+                        + " (current=" + current + ", requested=" + entry.getValue() + ")");
             }
+            skus.put(sku.getId(), sku);
         }
 
         // 2) Create order + items
@@ -49,11 +56,8 @@ public class OrderService {
         order.setCustomerRef(req.customerRef());
 
         for (var item : req.items()) {
-            var sku = skuRepo.findById(item.skuId())
-                    .orElseThrow(() -> new IllegalArgumentException("Unknown skuId: " + item.skuId()));
-
             OrderItem oi = new OrderItem();
-            oi.setSku(sku);
+            oi.setSku(skus.get(item.skuId()));
             oi.setQty(item.qty());
             oi.setUnitPrice(item.unitPrice());
             order.addItem(oi);

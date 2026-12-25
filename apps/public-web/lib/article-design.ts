@@ -1,4 +1,4 @@
-import { safeArticleUrl } from "@/lib/article-format";
+import { safeArticleUrl } from "./article-format.ts";
 
 export type EditorialTemplate = "editorial" | "split" | "letter" | "manifesto" | "field";
 export type EditorialPaper = "light" | "dark";

@@ -131,6 +131,17 @@ function VoyagePostalStamp({
   );
 }
 
+// Preserve the reader's choice until the editor changes the corresponding default.
+function useReadingPreference(defaultValue: boolean) {
+  const [previousDefault, setPreviousDefault] = useState(defaultValue);
+  const [value, setValue] = useState(defaultValue);
+  if (previousDefault !== defaultValue) {
+    setPreviousDefault(defaultValue);
+    setValue(defaultValue);
+  }
+  return [value, setValue] as const;
+}
+
 export function EditorialShell({
   title,
   excerpt,
@@ -147,8 +158,8 @@ export function EditorialShell({
   heroSlot,
   children,
 }: EditorialShellProps) {
-  const [isDark, setIsDark] = useState(design.paper === "dark");
-  const [isSans, setIsSans] = useState(design.font === "sans");
+  const [isDark, setIsDark] = useReadingPreference(design.paper === "dark");
+  const [isSans, setIsSans] = useReadingPreference(design.font === "sans");
   const [zoomStep, setZoomStep] = useState(0);
   const [openPanel, setOpenPanel] = useState<"reading" | "chapters" | null>(null);
   const [chapters, setChapters] = useState<ChapterItem[]>([]);
@@ -163,18 +174,9 @@ export function EditorialShell({
   const titleWrapRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
-  // Sync live preview when design.paper or design.font changes in Admin
-  useEffect(() => {
-    setIsDark(design.paper === "dark");
-  }, [design.paper]);
-
-  useEffect(() => {
-    setIsSans(design.font === "sans");
-  }, [design.font]);
-
   const togglePaper = useCallback(() => {
     setIsDark((prev) => !prev);
-  }, []);
+  }, [setIsDark]);
 
   const tornPath = useMemo(() => buildTornEdgePath(14), []);
   const stampRingId = useMemo(

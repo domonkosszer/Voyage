@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createEvent } from "@/lib/events";
+import { createEvent, validEventId } from "@/lib/events";
 import { requireAdmin } from "@/lib/admin-auth";
 
 export async function POST(req: Request) {
@@ -15,8 +15,9 @@ export async function POST(req: Request) {
         const location = String(formData.get("location") || "").trim();
         const excerpt = String(formData.get("excerpt") || "").trim();
 
-        if (!id || !title || !startAtRaw) {
-            return new NextResponse("Missing required fields", { status: 400 });
+        if (!validEventId(id) || !title || !Number.isFinite(Date.parse(startAtRaw)) ||
+            (endAtRaw && !Number.isFinite(Date.parse(endAtRaw)))) {
+            return NextResponse.json({ message: "Invalid event ID, title or date" }, { status: 400 });
         }
 
         const startAt = new Date(startAtRaw).toISOString();
@@ -32,9 +33,9 @@ export async function POST(req: Request) {
                 excerpt: excerpt || undefined,
                 status: "draft",
             });
-        } catch (e: any) {
-            // If it already exists, treat as success
-            if (!String(e?.message || "").includes("already exists")) throw e;
+        } catch (e) {
+            if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+            return NextResponse.json({ ok: false, message: "Event ID already exists" }, { status: 409 });
         }
 
         // Return plain "Created" (no redirect)

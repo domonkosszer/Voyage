@@ -4,38 +4,37 @@ import { products } from "@/lib/data";
 
 export const runtime = "nodejs";
 
-interface LineItemInput {
-  id: string;
-  quantity?: number;
-}
-
 export async function POST(req: NextRequest) {
-  try {
-    const { items } = (await req.json()) as { items: LineItemInput[] };
-    if (!Array.isArray(items) || items.length === 0) {
-      return NextResponse.json({ error: "No items provided" }, { status: 400 });
+  const body = await req.json().catch(() => null);
+  if (!Array.isArray(body?.items) || !body.items.length) {
+    return NextResponse.json({ error: "No items provided" }, { status: 400 });
+  }
+
+  const origin = req.nextUrl.origin;
+  const line_items = [];
+  for (const item of body.items) {
+    const product = products.find((p) => p.id === item?.id);
+    if (!product) return NextResponse.json({ error: "Unknown product" }, { status: 400 });
+    const quantity = item.quantity === undefined ? 1 : item.quantity;
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
+      return NextResponse.json({ error: "Quantity must be an integer from 1 to 10" }, { status: 400 });
     }
-
-    const origin = req.nextUrl.origin;
-    const stripe = getStripe();
-
-    const line_items = items.map((item) => {
-      const product = products.find((p) => p.id === item.id);
-      if (!product) throw new Error(`Unknown product: ${item.id}`);
-      return {
-        quantity: Math.max(1, Math.min(item.quantity ?? 1, 10)),
-        price_data: {
-          currency: "chf",
-          unit_amount: product.price * 100, // CHF -> Rappen
-          product_data: {
-            name: `${product.name} — ${product.line}`,
-            images: [`${origin}${product.image}`],
-            metadata: { product_id: product.id },
-          },
+    line_items.push({
+      quantity,
+      price_data: {
+        currency: "chf",
+        unit_amount: product.price * 100,
+        product_data: {
+          name: `${product.name} — ${product.line}`,
+          images: [`${origin}${product.image}`],
+          metadata: { product_id: product.id },
         },
-      };
+      },
     });
+  }
 
+  try {
+    const stripe = getStripe();
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       line_items,
@@ -49,10 +48,11 @@ export async function POST(req: NextRequest) {
       cancel_url: `${origin}/?canceled=1`,
     });
 
+    if (!session.url) throw new Error("Missing checkout URL");
     return NextResponse.json({ url: session.url });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Checkout failed";
     console.error("[checkout]", message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: "Checkout unavailable" }, { status: 503 });
   }
 }

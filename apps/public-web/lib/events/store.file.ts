@@ -1,8 +1,12 @@
 import fs from "fs";
 import path from "path";
-import { EventMeta } from "./types";
+import type { EventMeta } from "./types";
 
 const EVENTS_DIR = path.join(process.cwd(), "public", "content", "events");
+
+export function validEventId(id: string) {
+    return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id);
+}
 
 function ensureDir(p: string) {
     fs.mkdirSync(p, { recursive: true });
@@ -33,6 +37,7 @@ export function listEvents(): EventMeta[] {
 }
 
 export function getEvent(id: string): EventMeta | null {
+    if (!validEventId(id)) return null;
     const metaPath = path.join(EVENTS_DIR, id, "event.json");
     if (!fs.existsSync(metaPath)) return null;
     const raw = fs.readFileSync(metaPath, "utf-8");
@@ -40,16 +45,13 @@ export function getEvent(id: string): EventMeta | null {
 }
 
 export function createEvent(meta: EventMeta): EventMeta {
+    if (!validEventId(meta.id)) throw new Error("Invalid event ID");
     ensureDir(EVENTS_DIR);
 
     const dir = path.join(EVENTS_DIR, meta.id);
-    if (fs.existsSync(dir)) {
-        throw new Error(`Event already exists: ${meta.id}`);
-    }
-
     ensureDir(dir);
     const metaPath = path.join(dir, "event.json");
-    fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2), "utf-8");
+    fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2), { flag: "wx" });
     return meta;
 }
 
@@ -64,6 +66,7 @@ export function updateEvent(id: string, patch: Partial<EventMeta>): EventMeta {
 }
 
 export function deleteEvent(id: string) {
+    if (!validEventId(id)) throw new Error("Invalid event ID");
     const dir = path.join(EVENTS_DIR, id);
     if (!fs.existsSync(dir)) return;
     fs.rmSync(dir, { recursive: true, force: true });

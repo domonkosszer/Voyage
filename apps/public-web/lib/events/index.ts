@@ -1,2 +1,2 @@
 export * from "./types";
-export { listEvents, getEvent, createEvent, updateEvent, deleteEvent } from "./store.file";
+export { listEvents, getEvent, createEvent, updateEvent, deleteEvent, validEventId } from "./store.file";

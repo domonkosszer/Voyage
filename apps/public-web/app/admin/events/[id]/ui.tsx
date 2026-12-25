@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { eventFormData } from "../event-form";
 
 type EventStatus = "draft" | "published";
 type EventMeta = {
@@ -61,7 +63,7 @@ export default function EditEventClient({ id }: { id: string }) {
         e.preventDefault();
         setMsg(null);
 
-        const fd = new FormData(e.currentTarget);
+        const fd = eventFormData(e.currentTarget);
         fd.set("id", id);
 
         const res = await fetch("/api/admin/events/update", {
@@ -101,9 +103,9 @@ export default function EditEventClient({ id }: { id: string }) {
                     Event not found: <span className="font-mono">{id}</span>
                 </p>
                 {msg ? <div className="mt-4 rounded-lg border p-3 text-sm">{msg}</div> : null}
-                <a href="/admin/events" className="mt-6 inline-block text-sm underline opacity-80 hover:opacity-100">
+                <Link href="/admin/events" className="mt-6 inline-block text-sm underline opacity-80 hover:opacity-100">
                     Back to events
-                </a>
+                </Link>
             </div>
         );
     }
@@ -183,9 +185,9 @@ export default function EditEventClient({ id }: { id: string }) {
                 </div>
 
                 <div className="flex items-center justify-between pt-2">
-                    <a href="/admin/events" className="text-sm underline opacity-80 hover:opacity-100">
+                    <Link href="/admin/events" className="text-sm underline opacity-80 hover:opacity-100">
                         Back to events
-                    </a>
+                    </Link>
 
                     <button
                         type="submit"

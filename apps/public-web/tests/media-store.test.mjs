@@ -8,7 +8,7 @@ import { listMedia, uploadMedia, updateMedia, deleteMedia, getMediaBytes } from 
 
 test("managed upload inventory, tags, reference guard and deletion; legacy files read-only", async () => {
   const previous = process.cwd(); const prevDir = process.env.MEDIA_LIBRARY_DIR;
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), "voyage-media-test-"));
+  const base = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "voyage-media-test-"));
   try {
     process.chdir(base); process.env.MEDIA_LIBRARY_DIR = path.join(base, "storage");
     fs.mkdirSync(path.join(base, "public", "uploads"), { recursive: true });
@@ -37,7 +37,7 @@ test("managed upload inventory, tags, reference guard and deletion; legacy files
 
 test("storage symlink rejected", async () => {
   const previous = process.env.MEDIA_LIBRARY_DIR;
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), "voyage-media-link-"));
+  const base = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "voyage-media-link-"));
   try {
     fs.mkdirSync(path.join(base, "real")); fs.symlinkSync(path.join(base, "real"), path.join(base, "linked")); process.env.MEDIA_LIBRARY_DIR = path.join(base, "linked");
     const input = await sharp({ create: { width: 2, height: 2, channels: 3, background: "red" } }).png().toBuffer();

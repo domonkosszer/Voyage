@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 import { requireAdmin } from "@/lib/admin-auth";
+import { validCollectionSlug } from "@/lib/collections";
 
 function sanitizeFileName(fileName: string) {
     return fileName
@@ -30,9 +31,9 @@ export async function POST(req: Request) {
         ).trim();
         const priceCHF = Number(formData.get("priceCHF") ?? 0) || 0;
 
-        if (!slug || !title) {
+        if (!validCollectionSlug(slug) || !title) {
             return NextResponse.json(
-                { error: "Slug and title are required" },
+                { error: "Enter a title and a slug using letters, numbers and single hyphens." },
                 { status: 400 }
             );
         }

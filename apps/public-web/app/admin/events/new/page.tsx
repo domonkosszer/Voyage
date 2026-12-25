@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { eventFormData } from "../event-form";
 
 export default function NewEventPage() {
     const [msg, setMsg] = useState<string | null>(null);
@@ -12,24 +14,23 @@ export default function NewEventPage() {
         setLoading(true);
 
         const form = e.currentTarget;
-        const fd = new FormData(form);
-
-        const res = await fetch("/api/admin/events/create", {
-            method: "POST",
-            body: fd,
-        });
-
-        const data = await res.json().catch(() => null);
-
-        setLoading(false);
-
-        if (!res.ok) {
-            setMsg(data?.message || "Failed");
-            return;
+        try {
+            const res = await fetch("/api/admin/events/create", {
+                method: "POST",
+                body: eventFormData(form),
+            });
+            const data = await res.json().catch(() => null);
+            if (!res.ok) {
+                setMsg(data?.message || "Failed");
+                return;
+            }
+            setMsg(`Created: ${data?.id || ""}`);
+            form.reset();
+        } catch {
+            setMsg("Could not confirm event creation. Check the event list before retrying.");
+        } finally {
+            setLoading(false);
         }
-
-        setMsg(`Created: ${data?.id || ""}`);
-        form.reset();
     }
 
     return (
@@ -102,12 +103,12 @@ export default function NewEventPage() {
                 </div>
 
                 <div className="flex items-center justify-between pt-2">
-                    <a
+                    <Link
                         href="/admin/events"
                         className="text-sm underline opacity-80 hover:opacity-100"
                     >
                         Back to events
-                    </a>
+                    </Link>
 
                     <button
                         type="submit"

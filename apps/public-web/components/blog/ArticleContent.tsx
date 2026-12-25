@@ -53,7 +53,10 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode {
 
 export function ArticleContent({ content }: { content: string }) {
   const blocks = parseArticleBlocks(content);
-  let chapterIndex = 0;
+  const chapters = new Map<number, number>();
+  for (const [index, block] of blocks.entries()) {
+    if (block.type === "heading" && block.level === 2) chapters.set(index, chapters.size + 1);
+  }
 
   return (
     <div className="article-body">
@@ -66,7 +69,7 @@ export function ArticleContent({ content }: { content: string }) {
           case "divider":
             return block.variant === "marks" ? (
               <div key={key} className="article-divider article-divider--marks" role="separator" aria-label="Section break">
-                <span>///</span>
+                <span>{"///"}</span>
               </div>
             ) : (
               <hr key={key} className="article-divider article-divider--line" />
@@ -90,7 +93,7 @@ export function ArticleContent({ content }: { content: string }) {
             const cls = alignClass(block.align);
             if (block.level === 1) return <h1 key={key} className={cls}>{renderInline(block.text, key)}</h1>;
             if (block.level === 2) {
-              chapterIndex += 1;
+              const chapterIndex = chapters.get(index)!;
               const no = String(chapterIndex).padStart(2, "0");
               return (
                 <h2 key={key} id={`chapter-${chapterIndex}`} data-no={`(${no})`} className={cls}>

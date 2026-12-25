@@ -34,9 +34,40 @@ export default function AccountsClient({ role, username }: { role: "ADMIN" | "SU
     const [message, setMessage] = useState("");
     const [created, setCreated] = useState(false);
     const [busy, setBusy] = useState(false);
-    const load = useCallback(async () => { try { const res = await fetch("/api/session/users", { cache: "no-store" }); const data = await responseJson(res); if (!res.ok) { setListingError(errorText(data, "Account listing unavailable.")); return; } setUsers(data as Account[]); setListingError(""); } catch { setListingError("Account service unavailable."); } }, []);
-    const loadActivity = useCallback(async () => { try { const res = await fetch("/api/session/users/activity", { cache: "no-store" }); const data = await responseJson(res); if (!res.ok) { setActivityError(errorText(data, "Activity log unavailable.")); return; } setActivity(data as Activity[]); setActivityError(""); } catch { setActivityError("Activity log unavailable."); } }, []);
-    useEffect(() => { void load(); if (role === "SUPER_ADMIN") void loadActivity(); }, [load, loadActivity, role]);
+    const load = useCallback((signal?: AbortSignal) => {
+        return fetch("/api/session/users", { cache: "no-store", signal })
+            .then(async res => {
+                const data = await responseJson(res);
+                if (signal?.aborted) return;
+                if (!res.ok || !Array.isArray(data)) {
+                    setListingError(errorText(data, "Account listing unavailable."));
+                    return;
+                }
+                setUsers(data);
+                setListingError("");
+            })
+            .catch(() => { if (!signal?.aborted) setListingError("Account service unavailable."); });
+    }, []);
+    const loadActivity = useCallback((signal?: AbortSignal) => {
+        return fetch("/api/session/users/activity", { cache: "no-store", signal })
+            .then(async res => {
+                const data = await responseJson(res);
+                if (signal?.aborted) return;
+                if (!res.ok || !Array.isArray(data)) {
+                    setActivityError(errorText(data, "Activity log unavailable."));
+                    return;
+                }
+                setActivity(data);
+                setActivityError("");
+            })
+            .catch(() => { if (!signal?.aborted) setActivityError("Activity log unavailable."); });
+    }, []);
+    useEffect(() => {
+        const controller = new AbortController();
+        void load(controller.signal);
+        if (role === "SUPER_ADMIN") void loadActivity(controller.signal);
+        return () => controller.abort();
+    }, [load, loadActivity, role]);
     async function create(e: FormEvent<HTMLFormElement>) {
         e.preventDefault(); const form = e.currentTarget; const values = new FormData(form); setBusy(true); setMessage(""); setCreated(false);
         try {

@@ -49,7 +49,12 @@ export function listCollections(): Collection[] {
     });
 }
 
+export function validCollectionSlug(slug: string) {
+    return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
+}
+
 export function getCollection(slug: string): Collection | null {
+    if (!validCollectionSlug(slug)) return null;
     const filePath = path.join(collectionsDir, `${slug}.json`);
 
     if (!fs.existsSync(filePath)) return null;

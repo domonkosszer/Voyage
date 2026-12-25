@@ -1,6 +1,6 @@
 # Stripe setup — Voyage shop
 
-The code is done: `Add to bag` creates a Stripe Checkout session and redirects.
+`Buy now` creates a Stripe Checkout session and redirects.
 What's left is the account side, which only you can do (identity + banking).
 
 ## 1. Create the account (you, in the Dashboard)
@@ -27,7 +27,7 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 Copy the `whsec_...` it prints into `STRIPE_WEBHOOK_SECRET` in `.env.local`.
 
 Production: Dashboard › Developers › Webhooks › Add endpoint
-`https://your-domain/api/webhooks/stripe`, event `checkout.session.completed`,
+`https://your-domain/api/webhooks/stripe`, events `checkout.session.completed` and `checkout.session.async_payment_succeeded`,
 then copy that endpoint's signing secret into your host's env vars.
 
 The fulfilment hook lives in `app/api/webhooks/stripe/route.ts` — that's where

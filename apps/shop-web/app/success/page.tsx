@@ -10,17 +10,19 @@ export default async function SuccessPage({
 }) {
   const { session_id } = await searchParams;
 
-  let email: string | null = null;
+  let confirmed = false;
+  let pending = false;
   let total: string | null = null;
-  if (session_id) {
+  if (typeof session_id === "string" && session_id) {
     try {
       const session = await getStripe().checkout.sessions.retrieve(session_id);
-      email = session.customer_details?.email ?? null;
-      if (session.amount_total != null) {
+      confirmed = session.status === "complete" && session.payment_status === "paid";
+      pending = session.status === "complete" && session.payment_status === "unpaid";
+      if (confirmed && session.amount_total != null) {
         total = `CHF ${(session.amount_total / 100).toFixed(2)}`;
       }
     } catch {
-      // expired or invalid session id — fall through to generic thank-you
+      // An unavailable or invalid session cannot confirm a payment.
     }
   }
 
@@ -37,7 +39,7 @@ export default async function SuccessPage({
         paddingBlock: 120,
       }}
     >
-      <p className="eyebrow">Order confirmed</p>
+      <p className="eyebrow">{confirmed ? "Order confirmed" : "Order status"}</p>
       <h1
         style={{
           fontFamily: "var(--serif)",
@@ -47,11 +49,14 @@ export default async function SuccessPage({
           margin: "16px 0 0",
         }}
       >
-        Thank you.
+        {confirmed ? "Thank you." : pending ? "Payment pending." : "Payment unverified."}
       </h1>
       <p style={{ color: "var(--stone)", marginTop: 18, fontSize: 15.5, lineHeight: 1.7 }}>
-        You&rsquo;re one of the few. {email ? `A receipt is on its way to ${email}.` : "A receipt is on its way."}
-        {total ? ` Total ${total}.` : ""}
+        {confirmed
+          ? `Payment received.${total ? ` Total ${total}.` : ""}`
+          : pending
+            ? "Your payment is still processing. Refresh this page later to check its status."
+            : "We couldn’t verify your payment. Check your payment records before placing another order."}
       </p>
       <div style={{ marginTop: 36 }}>
         <Link

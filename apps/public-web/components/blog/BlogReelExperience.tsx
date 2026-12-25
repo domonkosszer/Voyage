@@ -1449,7 +1449,7 @@ export function BlogReelExperience({ stories }: { stories: ReelStory[] }) {
         <div className="dbase">
           <div>
             <h2 />
-            <a className="vr-read" href="/blog">
+            <a className="vr-read" href={stories.length ? `/blog/${stories[0].slug}` : "#reel"}>
               Read story{" "}
               <svg>
                 <use href="#vr-arrow" />

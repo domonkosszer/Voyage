@@ -7,6 +7,8 @@ import { cmsActor } from "@/lib/admin-auth";
 import "./admin.css";
 import "./admin-monochrome.css";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
     const backend = process.env.BACKEND_URL;
     if (!backend) return <div className="admin-unavailable"><h1>Workspace unavailable</h1><p>Configure BACKEND_URL and start the workspace API to access admin.</p><Link href="/">Back to site →</Link></div>;

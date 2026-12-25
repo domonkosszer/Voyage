@@ -33,30 +33,36 @@ export default function Home() {
   const [delta, setDelta] = useState<number>(0);
   const [reason, setReason] = useState<MovementPayload["reason"]>("ADJUSTMENT");
   const [reference, setReference] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [csrfToken, setCsrfToken] = useState<string | null>(null);
 
   async function load() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/inventory/overview", { credentials: "include" });
-      if (res.status === 401 || res.status === 302) {
-        // If you're not logged in, Spring may redirect. In the browser, just go to /login.
-        setError("Not logged in. Open /login in the browser.");
-        setRows([]);
-        return;
+      const [me, res] = await Promise.all([
+        fetch("/api/me", { cache: "no-store" }),
+        fetch("/api/inventory/overview", { cache: "no-store" }),
+      ]);
+      if (me.status === 401 || res.status === 401) {
+        throw new Error("Log in to view inventory.");
       }
-      if (!res.ok) throw new Error(`Failed to load: ${res.status}`);
+      if (!me.ok || !res.ok) throw new Error(`Failed to load: ${me.ok ? res.status : me.status}`);
+      const session: { csrfToken: string; permissions: string[] } = await me.json();
       const data = (await res.json()) as OverviewRow[];
+      setCsrfToken(session.permissions.includes("inventory:write") ? session.csrfToken : null);
       setRows(data);
-    } catch (e: any) {
-      setError(e?.message ?? "Unknown error");
+    } catch (e) {
+      setRows([]);
+      setCsrfToken(null);
+      setError(e instanceof Error ? e.message : "Could not load inventory.");
     } finally {
       setLoading(false);
     }
   }
 
   async function logout() {
-    await fetch("/logout", { method: "POST", credentials: "include" });
+    await fetch("/logout", { method: "POST", redirect: "manual" });
     window.location.href = "/login";
   }
 
@@ -91,9 +97,9 @@ export default function Home() {
   }
 
   async function submitMovement() {
-    if (!selectedSku) return;
-    if (!Number.isFinite(delta) || delta === 0) {
-      alert("Delta must be a non-zero number (e.g. 10 or -1).");
+    if (!selectedSku || !csrfToken || saving) return;
+    if (!Number.isInteger(delta) || delta === 0 || delta < -2147483648 || delta > 2147483647) {
+      alert("Enter a non-zero whole number (e.g. 10 or -1).");
       return;
     }
 
@@ -104,22 +110,27 @@ export default function Home() {
       reference: reference.trim() || undefined,
     };
 
-    const res = await fetch("/api/inventory/movements", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify(payload),
-    });
-
-    if (!res.ok) {
-      const txt = await res.text();
-      alert(`Failed: ${res.status}\n${txt}`);
-      return;
+    setSaving(true);
+    try {
+      const res = await fetch("/api/inventory/movements", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": csrfToken },
+        body: JSON.stringify(payload),
+      });
+      if (res.status === 401 || res.status === 403) {
+        alert("Your session or permissions changed. Check your access and try again.");
+      } else if (!res.ok) {
+        alert(`Could not save movement (${res.status}).`);
+        return;
+      }
+      setModalOpen(false);
+      setSelectedSku(null);
+      await load();
+    } catch {
+      alert("Could not confirm the movement. Refresh inventory before trying again.");
+    } finally {
+      setSaving(false);
     }
-
-    setModalOpen(false);
-    setSelectedSku(null);
-    await load();
   }
 
   return (
@@ -151,6 +162,7 @@ export default function Home() {
             <button
               className="rounded border px-3 py-2 text-sm hover:bg-gray-50"
               onClick={load}
+              disabled={loading}
             >
               Refresh
             </button>
@@ -212,6 +224,7 @@ export default function Home() {
                     <button
                       className="rounded border px-3 py-1.5 text-xs hover:bg-gray-50"
                       onClick={() => openMovement(r)}
+                      disabled={!csrfToken || loading}
                     >
                       Add movement
                     </button>
@@ -230,7 +243,7 @@ export default function Home() {
         </section>
 
         {modalOpen && selectedSku && (
-          <div className="fixed inset-0 flex items-center justify-center bg-black/40 p-4">
+          <div className="fixed inset-0 flex items-center justify-center bg-black/40 p-4 text-gray-900">
             <div className="w-full max-w-md rounded bg-white p-4 shadow">
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -242,6 +255,7 @@ export default function Home() {
                 <button
                   className="rounded border px-2 py-1 text-sm hover:bg-gray-50"
                   onClick={() => setModalOpen(false)}
+                  disabled={saving}
                 >
                   ✕
                 </button>
@@ -264,7 +278,7 @@ export default function Home() {
                   <select
                     className="w-full rounded border px-3 py-2 text-sm"
                     value={reason}
-                    onChange={(e) => setReason(e.target.value as any)}
+                    onChange={(e) => setReason(e.target.value as MovementPayload["reason"])}
                   >
                     <option value="PRODUCTION">PRODUCTION</option>
                     <option value="SALE">SALE</option>
@@ -278,6 +292,7 @@ export default function Home() {
                   <input
                     className="w-full rounded border px-3 py-2 text-sm"
                     value={reference}
+                    maxLength={255}
                     onChange={(e) => setReference(e.target.value)}
                     placeholder='e.g. "Order #1001"'
                   />
@@ -287,14 +302,16 @@ export default function Home() {
                   <button
                     className="rounded border px-3 py-2 text-sm hover:bg-gray-50"
                     onClick={() => setModalOpen(false)}
+                    disabled={saving}
                   >
                     Cancel
                   </button>
                   <button
                     className="rounded bg-black px-3 py-2 text-sm text-white hover:opacity-90"
                     onClick={submitMovement}
+                    disabled={saving}
                   >
-                    Save
+                    {saving ? "Saving…" : "Save"}
                   </button>
                 </div>
               </div>

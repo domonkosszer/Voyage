@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.net.CookieManager;
 import java.net.CookiePolicy;
@@ -32,6 +33,53 @@ class FreshDatabaseBootstrapTests {
     @Autowired JdbcTemplate jdbc;
     @Autowired PasswordEncoder encoder;
     @Value("${local.server.port}") int port;
+    @Autowired JsonMapper json;
+
+    @Test void stockChangesAndOrdersRespectAvailableInventory() throws Exception {
+        jdbc.update("insert into user_account (username, password_hash, role, active) values ('stock-test', ?, 'ADMIN', true)",
+                encoder.encode("inventory-test-password"));
+        var cookies = new CookieManager(null, CookiePolicy.ACCEPT_ALL);
+        try (HttpClient client = HttpClient.newBuilder().cookieHandler(cookies).build()) {
+            String base = "http://localhost:" + port;
+            var login = client.send(HttpRequest.newBuilder(URI.create(base + "/login"))
+                    .header("Content-Type", "application/x-www-form-urlencoded")
+                    .POST(HttpRequest.BodyPublishers.ofString("username=stock-test&password=inventory-test-password"))
+                    .build(), HttpResponse.BodyHandlers.ofString());
+            assertEquals(302, login.statusCode());
+            var me = client.send(HttpRequest.newBuilder(URI.create(base + "/api/me")).build(), HttpResponse.BodyHandlers.ofString());
+            String csrf = json.readTree(me.body()).get("csrfToken").asString();
+            var product = post(client, "/products", csrf, "{\"name\":\"Tee\"}", 200);
+            long productId = json.readTree(product).get("id").asLong();
+            var sku = post(client, "/skus", csrf,
+                    "{\"productId\":" + productId + ",\"skuCode\":\"TEE-S\",\"price\":50}", 200);
+            long skuId = json.readTree(sku).get("id").asLong();
+            String movement = "{\"skuId\":" + skuId + ",\"delta\":3,\"reason\":\"PRODUCTION\"}";
+            post(client, "/inventory/movements", csrf, movement, 200);
+            String item = "{\"skuId\":" + skuId + ",\"qty\":2,\"unitPrice\":50}";
+            post(client, "/orders", csrf, "{\"items\":[" + item + "," + item + "]}", 400);
+            var order = postRequest("/orders", csrf, "{\"items\":[" + item + "]}");
+            var first = client.sendAsync(order, HttpResponse.BodyHandlers.ofString());
+            var second = client.sendAsync(order, HttpResponse.BodyHandlers.ofString());
+            var statuses = java.util.stream.Stream.of(first.join(), second.join())
+                    .map(HttpResponse::statusCode).sorted().toList();
+            assertEquals(java.util.List.of(200, 400), statuses);
+            var stock = client.send(HttpRequest.newBuilder(URI.create(base + "/api/inventory/stock/" + skuId)).build(),
+                    HttpResponse.BodyHandlers.ofString());
+            assertEquals("1", stock.body());
+        }
+    }
+
+    private HttpRequest postRequest(String path, String csrf, String body) {
+        return HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api" + path))
+                .header("Content-Type", "application/json").header("X-CSRF-TOKEN", csrf)
+                .POST(HttpRequest.BodyPublishers.ofString(body)).build();
+    }
+
+    private String post(HttpClient client, String path, String csrf, String body, int expected) throws Exception {
+        var response = client.send(postRequest(path, csrf, body), HttpResponse.BodyHandlers.ofString());
+        assertEquals(expected, response.statusCode(), path + " " + response.body());
+        return response.body();
+    }
 
     @Test void freshMigrationsValidateAndAuthenticateOverHttp() throws Exception {
         assertEquals(3, flyway.info().applied().length);

@@ -195,6 +195,7 @@ export default function EditCollectionPage() {
                     {form.editorial?.imageA && (
                         <img
                             src={form.editorial.imageA}
+                            alt="First editorial preview"
                             className="w-full rounded-xl"
                         />
                     )}
@@ -209,6 +210,7 @@ export default function EditCollectionPage() {
                     {form.editorial?.imageB && (
                         <img
                             src={form.editorial.imageB}
+                            alt="Second editorial preview"
                             className="w-full rounded-xl"
                         />
                     )}
@@ -231,6 +233,7 @@ export default function EditCollectionPage() {
                             {product.image1 && (
                                 <img
                                     src={product.image1}
+                                    alt={product.name}
                                     className="w-full h-96 object-contain rounded-xl bg-white"
                                 />
                             )}
@@ -245,6 +248,7 @@ export default function EditCollectionPage() {
                             {product.image2 && (
                                 <img
                                     src={product.image2}
+                                    alt={product.name}
                                     className="w-full h-96 object-contain rounded-xl bg-white"
                                 />
                             )}

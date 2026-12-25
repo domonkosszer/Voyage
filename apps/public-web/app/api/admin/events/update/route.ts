@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { updateEvent } from "@/lib/events";
+import { updateEvent, validEventId } from "@/lib/events";
 import { requireAdmin } from "@/lib/admin-auth";
 
 export async function POST(req: Request) {
@@ -16,8 +16,9 @@ export async function POST(req: Request) {
         const excerpt = String(formData.get("excerpt") || "").trim();
         const status = String(formData.get("status") || "draft").trim();
 
-        if (!id || !title || !startAtRaw) {
-            return new NextResponse("Missing required fields", { status: 400 });
+        if (!validEventId(id) || !title || !Number.isFinite(Date.parse(startAtRaw)) ||
+            (endAtRaw && !Number.isFinite(Date.parse(endAtRaw)))) {
+            return NextResponse.json({ message: "Invalid event ID, title or date" }, { status: 400 });
         }
 
         const startAt = new Date(startAtRaw).toISOString();
