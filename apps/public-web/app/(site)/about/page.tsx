@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { Globe, Instagram, Youtube } from "lucide-react";
 import { SiteNav } from "../../../components/shell/SiteNav";
-import { AboutExperience } from "./AboutExperience";
 import "./about.css";
 
 export const metadata = {
   title: "About — VOYAGE Sports Club",
-  description: "The thinking behind Voyage Sports Club. Sport, movement and the pursuit of another level.",
+  description: "Who we are, what we do, and what is happening at Voyage Sports Club.",
 };
 
 const socials = [
@@ -20,46 +19,69 @@ export default function AboutPage() {
     <>
       <SiteNav />
       <main className="about-page">
-        <AboutExperience />
-        <section className="about-intro" aria-labelledby="about-intro-title">
-          <div className="about-index"><span>01 / THE STARTING BLOCK</span><span>THE IDEA</span></div>
-          <div className="about-intro__body">
-            <p className="about-kicker">WHO WE ARE</p>
-            <h2 id="about-intro-title">Not a finish line.<br /><em>A way of moving.</em></h2>
-            <div className="about-intro__lower">
-              <div className="about-intro__mark" aria-hidden="true"><span>V</span><span>↗</span></div>
-              <p>Voyage is a sports club built around movement, shared sessions and the pursuit of what comes next. We bring sport, the outdoors and ideas together — through events, stories and a point of view shaped by the work itself.</p>
+        <section className="about-hero" aria-labelledby="about-title">
+          <div className="about-hero__meta"><span>VOYAGE SPORTS CLUB</span><span>ABOUT / 001</span></div>
+          <div className="about-hero__lanes" aria-hidden="true">
+            <span /><span /><span /><span />
+          </div>
+          <div className="about-hero__title">
+            <p>VOYAGE SPORTS CLUB</p>
+            <h1 id="about-title">ABOUT<span className="about-hero__stop">.</span></h1>
+          </div>
+          <div className="about-hero__foot"><span>VOYAGE. FOR THE FEW.</span><a href="#who-are-we">SCROLL TO EXPLORE <span aria-hidden="true">↓</span></a></div>
+        </section>
+
+        <section className="about-chapter about-chapter--intro" id="who-are-we" aria-labelledby="about-who">
+          <div className="about-chapter__index"><span>01 / VOYAGE SPORTS CLUB</span><span>WHO WE ARE</span></div>
+          <div className="about-chapter__body">
+            <h2 id="about-who">Who Are <em>We?</em></h2>
+            <p>We’re a community built around sport, the outdoors and good energy, creating sessions, events and stories.</p>
+          </div>
+          <div className="about-chapter__end" aria-hidden="true"><span>01</span><span>VOYAGE.</span></div>
+        </section>
+
+        <section className="about-chapter about-chapter--dark" aria-labelledby="about-what">
+          <div className="about-chapter__index"><span>02 / VOYAGE SPORTS CLUB</span><span>WHAT WE DO</span></div>
+          <div className="about-chapter__body">
+            <h2 id="about-what">What Do <em>We Do?</em></h2>
+            <p>A mixture of design, lifestyle, movement and brand culture.</p>
+          </div>
+          <div className="about-chapter__end" aria-hidden="true"><span>02</span><span>VOYAGE.</span></div>
+        </section>
+
+        <section className="about-chapter about-chapter--join" aria-labelledby="about-join">
+          <div className="about-chapter__index"><span>03 / VOYAGE SPORTS CLUB</span><span>SHOULD YOU JOIN?</span></div>
+          <div className="about-chapter__body">
+            <h2 id="about-join">Should You <em>Join?</em></h2>
+            <p>nahh not really tbh just stay at home<br />stick to your old shit</p>
+          </div>
+          <div className="about-chapter__end" aria-hidden="true"><span>03</span><span>VOYAGE.</span></div>
+        </section>
+
+        <section className="about-chapter about-chapter--events" aria-labelledby="about-events">
+          <div className="about-chapter__index"><span>04 / VOYAGE SPORTS CLUB</span><span>EVENTS</span></div>
+          <div className="about-chapter__body">
+            <h2 id="about-events">Events <em>&amp; Shit</em></h2>
+            <p>Runs, rides, sessions, pop-ups, maybe a race, maybe just coffee.<br />If something’s happening, it’ll show up here.</p>
+          </div>
+          <div className="about-chapter__end" aria-hidden="true"><span>04</span><span>VOYAGE.</span></div>
+        </section>
+
+        <section className="about-last" aria-label="Follow Voyage">
+          <div className="about-chapter__index"><span>05 / VOYAGE SPORTS CLUB</span><span>KEEP IN TOUCH</span></div>
+          <div className="about-last__grid">
+            <div className="about-last__blog">
+              <span className="about-last__label">05 / BLOG</span>
+              <Link href="/blog" className="about-last__blog-link">Blog <span aria-hidden="true">↗</span></Link>
+              <p>Stay Up to date. There is more to find out.</p>
             </div>
-          </div>
-        </section>
-        <section className="about-lanes" aria-labelledby="about-lanes-title">
-          <div className="about-index"><span>02 / BELOW THE SURFACE</span><span>THREE LANES, ONE DIRECTION</span></div>
-          <div className="about-lanes__heading">
-            <p className="about-kicker">WHAT MOVES US</p>
-            <h2 id="about-lanes-title">The work<br /><em>beneath the work.</em></h2>
-          </div>
-          <AboutExperience lanes />
-        </section>
-        <section className="about-manifesto" aria-labelledby="about-manifesto-title">
-          <div className="about-index"><span>03 / THE TURN</span><span>KEEP GOING</span></div>
-          <div className="about-manifesto__content">
-            <span className="about-manifesto__asterisk" aria-hidden="true">✳</span>
-            <p className="about-kicker">THE STANDARD IS NOT STATIC</p>
-            <h2 id="about-manifesto-title">You reach the wall.<br /><em>You turn.</em></h2>
-            <p>There is always another length. Another question. Another level. That is why we keep showing up.</p>
-          </div>
-          <div className="about-manifesto__lines" aria-hidden="true"><i /><i /><i /><i /><i /></div>
-        </section>
-        <section className="about-outro" aria-labelledby="about-outro-title">
-          <div className="about-index"><span>04 / OUT OF THE WATER</span><span>THE WORK CONTINUES</span></div>
-          <div className="about-outro__heading">
-            <p className="about-kicker">GO FURTHER</p>
-            <h2 id="about-outro-title">See you on<br /><em>the other side.</em></h2>
-          </div>
-          <div className="about-outro__grid">
-            <Link href="/in-progress" className="about-outro__link"><span>01 / FOLLOW THE WORK</span><strong>In Progress</strong><span aria-hidden="true">↗</span></Link>
-            <Link href="/blog" className="about-outro__link"><span>02 / READ THE STORIES</span><strong>Blog</strong><span aria-hidden="true">↗</span></Link>
-            <div className="about-outro__connect"><span>03 / STAY CONNECTED</span><p>Runs, rides, sessions and pop-ups. If something is happening, you&apos;ll find it here.</p><div className="about-outro__socials">{socials.map(({ href, label, Icon }) => <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}><Icon size={19} strokeWidth={1.6} /></a>)}</div></div>
+            <div className="about-last__social">
+              <span className="about-last__label">06 / SOCIALS</span>
+              <h2>Socials</h2>
+              <div className="about-last__social-links">
+                {socials.map(({ href, label, Icon }) => <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}><Icon size={22} strokeWidth={1.6} /></a>)}
+              </div>
+            </div>
           </div>
         </section>
         <footer className="about-footer"><Link href="/">VOYAGE.</Link><span>FOR THE FEW.</span><span>© VOYAGE SPORTS CLUB</span></footer>
