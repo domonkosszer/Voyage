@@ -1,108 +1,69 @@
-import { SiteNav } from "../../../components/shell/SiteNav";
-import { Instagram, Youtube, Globe } from "lucide-react";
 import Link from "next/link";
+import { Globe, Instagram, Youtube } from "lucide-react";
+import { SiteNav } from "../../../components/shell/SiteNav";
+import { AboutExperience } from "./AboutExperience";
+import "./about.css";
+
+export const metadata = {
+  title: "About — VOYAGE Sports Club",
+  description: "The thinking behind Voyage Sports Club. Sport, movement and the pursuit of another level.",
+};
+
+const socials = [
+  { href: "https://www.instagram.com/voyagesportsclub?igsh=ZHB4dWtsYzZqbW9m&utm_source=qr", label: "Instagram", Icon: Instagram },
+  { href: "https://www.youtube.com", label: "YouTube", Icon: Youtube },
+  { href: "https://voyagesportsclub.ch", label: "Website", Icon: Globe },
+];
 
 export default function AboutPage() {
-    return (
-        <div>
-            <SiteNav />
-
-            {/* Main content */}
-            <main className="relative h-screen mx-auto pt-[40px] max-w-3xl px-[16px] pointer-events-none">
-                {/* Trackfield wrapper */}
-                <div className="fixed top-[70px] bottom-[20px] md:top-[80px] md:bottom-[30px] left-[20px] right-[20px] md:left-[80px] md:right-[80px] rounded-[140px] border-[4px] border-black/90 pointer-events-none">
-                    {/* Lane lines */}
-                    <div className="absolute inset-[14px] rounded-[128px] border-[3px] border-black/30" />
-                    <div className="absolute inset-[32px] rounded-[110px] border-[2px] border-black/5" />
-                </div>
-                    {/* Content */}
-                    <div className="fixed top-[135px] bottom-[90px] left-[30px] right-[30px] md:left-[130px] md:right-[130px] overflow-y-auto no-scrollbar pointer-events-auto">
-                        <div className="relative z-10 mx-auto mt-[50px] max-w-3xl px-[60px] text-center font-[Georgia,serif]">
-                            <h1 className="mb-[12px] text-[35px] md:text-[40px] font-normal tracking-[-0.04em]">
-                            Who Are We?
-                        </h1>
-
-                            <p className="mx-auto mb-[64px] max-w-[520px] text-[16px] leading-[1.6] opacity-80">
-                                We’re a community built around sport, the outdoors and good energy, creating sessions, events and stories.
-                            </p>
-
-                            <h2 className="mb-[12px] text-[28px] md:text-[32px] font-normal tracking-[-0.03em]">
-                                What Do We Do?
-                            </h2>
-
-                            <p className="mx-auto mb-[64px] max-w-[520px] text-[16px] leading-[1.6] opacity-80">
-                                A mixture of design, lifestyle, movement and brand culture.
-                            </p>
-
-                            <h2 className="mb-[12px] text-[28px] md:text-[32px] font-normal tracking-[-0.03em]">
-                                Should You Join?
-                            </h2>
-
-                            <p className="mx-auto mb-[64px] max-w-[520px] text-[16px] leading-[1.6] opacity-80">
-                                nahh not really tbh just stay at home
-                                <br />
-                                stick to your old shit
-                            </p>
-
-                            <h2 className="mt-[72px] mb-[12px] text-[28px] md:text-[32px] font-normal tracking-[-0.03em]">
-                                Events & Shit
-                            </h2>
-
-                            <p className="mx-auto mb-[64px] max-w-[520px] text-[16px] leading-[1.6] opacity-80">
-                                Runs, rides, sessions, pop-ups, maybe a race, maybe just coffee.
-                                <br />
-                                If something’s happening, it’ll show up here.
-                            </p>
-
-                            <Link href="/blog"
-                                  className="inline-block">
-                                <h2 className="mb-[20px] text-[28px] md:text-[32px] font-normal tracking-[-0.03em]">
-                                    Blog
-                                </h2>
-                            </Link>
-                            <p className="mx-auto mb-[64px] max-w-[520px] text-[16px] leading-[1.6] opacity-80">
-                                Stay Up to date. There is more to find out.
-                            </p>
-
-                            <h2 className="mb-[20px] text-[28px] md:text-[32px] font-normal tracking-[-0.03em]">
-                                Socials
-                            </h2>
-
-                            {/* Social icons */}
-                            <div className="flex justify-center gap-[24px]">
-                                <a
-                                    href="https://www.instagram.com/voyagesportsclub?igsh=ZHB4dWtsYzZqbW9m&utm_source=qr"
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    aria-label="Instagram"
-                                    className="flex h-[56px] w-[56px] items-center justify-center rounded-full border-[2px] border-black/25 opacity-80 transition hover:opacity-100 hover:border-black/40 hover:bg-black/5"
-                                >
-                                    <Instagram size={24} strokeWidth={1.75} />
-                                </a>
-
-                                <a
-                                    href="https://www.youtube.com"
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    aria-label="YouTube"
-                                    className="flex h-[56px] w-[56px] items-center justify-center rounded-full border-[2px] border-black/25 opacity-80 transition hover:opacity-100 hover:border-black/40 hover:bg-black/5"
-                                >
-                                    <Youtube size={24} strokeWidth={1.75} />
-                                </a>
-
-                                <a
-                                    href="https://voyagesportsclub.ch"
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    aria-label="Website"
-                                    className="flex h-[56px] w-[56px] items-center justify-center rounded-full border-[2px] border-black/25 opacity-80 transition hover:opacity-100 hover:border-black/40 hover:bg-black/5"
-                                >
-                                    <Globe size={24} strokeWidth={1.75} />
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-            </main>
-        </div>
-    );
+  return (
+    <>
+      <SiteNav />
+      <main className="about-page">
+        <AboutExperience />
+        <section className="about-intro" aria-labelledby="about-intro-title">
+          <div className="about-index"><span>01 / THE STARTING BLOCK</span><span>THE IDEA</span></div>
+          <div className="about-intro__body">
+            <p className="about-kicker">WHO WE ARE</p>
+            <h2 id="about-intro-title">Not a finish line.<br /><em>A way of moving.</em></h2>
+            <div className="about-intro__lower">
+              <div className="about-intro__mark" aria-hidden="true"><span>V</span><span>↗</span></div>
+              <p>Voyage is a sports club built around movement, shared sessions and the pursuit of what comes next. We bring sport, the outdoors and ideas together — through events, stories and a point of view shaped by the work itself.</p>
+            </div>
+          </div>
+        </section>
+        <section className="about-lanes" aria-labelledby="about-lanes-title">
+          <div className="about-index"><span>02 / BELOW THE SURFACE</span><span>THREE LANES, ONE DIRECTION</span></div>
+          <div className="about-lanes__heading">
+            <p className="about-kicker">WHAT MOVES US</p>
+            <h2 id="about-lanes-title">The work<br /><em>beneath the work.</em></h2>
+          </div>
+          <AboutExperience lanes />
+        </section>
+        <section className="about-manifesto" aria-labelledby="about-manifesto-title">
+          <div className="about-index"><span>03 / THE TURN</span><span>KEEP GOING</span></div>
+          <div className="about-manifesto__content">
+            <span className="about-manifesto__asterisk" aria-hidden="true">✳</span>
+            <p className="about-kicker">THE STANDARD IS NOT STATIC</p>
+            <h2 id="about-manifesto-title">You reach the wall.<br /><em>You turn.</em></h2>
+            <p>There is always another length. Another question. Another level. That is why we keep showing up.</p>
+          </div>
+          <div className="about-manifesto__lines" aria-hidden="true"><i /><i /><i /><i /><i /></div>
+        </section>
+        <section className="about-outro" aria-labelledby="about-outro-title">
+          <div className="about-index"><span>04 / OUT OF THE WATER</span><span>THE WORK CONTINUES</span></div>
+          <div className="about-outro__heading">
+            <p className="about-kicker">GO FURTHER</p>
+            <h2 id="about-outro-title">See you on<br /><em>the other side.</em></h2>
+          </div>
+          <div className="about-outro__grid">
+            <Link href="/in-progress" className="about-outro__link"><span>01 / FOLLOW THE WORK</span><strong>In Progress</strong><span aria-hidden="true">↗</span></Link>
+            <Link href="/blog" className="about-outro__link"><span>02 / READ THE STORIES</span><strong>Blog</strong><span aria-hidden="true">↗</span></Link>
+            <div className="about-outro__connect"><span>03 / STAY CONNECTED</span><p>Runs, rides, sessions and pop-ups. If something is happening, you&apos;ll find it here.</p><div className="about-outro__socials">{socials.map(({ href, label, Icon }) => <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}><Icon size={19} strokeWidth={1.6} /></a>)}</div></div>
+          </div>
+        </section>
+        <footer className="about-footer"><Link href="/">VOYAGE.</Link><span>FOR THE FEW.</span><span>© VOYAGE SPORTS CLUB</span></footer>
+      </main>
+    </>
+  );
 }
