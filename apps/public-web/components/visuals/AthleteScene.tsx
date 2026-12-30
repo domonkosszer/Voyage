@@ -62,21 +62,42 @@ export default function AthleteScene({ athlete, visible, onReady, onError }: {
     shadow.position.y = -0.012;
     scene.add(shadow);
 
+    let cameraProgress = 0;
+    function positionCamera() {
+      const isMobile = window.matchMedia("(max-width: 767px)").matches;
+      const motion = athlete === "runner"
+        ? Math.min(1, cameraProgress / 0.48)
+        : Math.max(0, Math.min(1, (cameraProgress - 0.18) / 0.62));
+      target.x = athlete === "runner" ? motion * 0.08 : motion * 0.12;
+      const azimuth = athlete === "runner" ? 0.63 - motion * 0.22 : 0.28 + motion * (isMobile ? 0.36 : 0.55);
+      camera.position.copy(target).add(new THREE.Vector3(
+        azimuth, 0.12 + motion * 0.07, 1,
+      ).normalize().multiplyScalar((athlete === "runner" ? 4.55 : 4.65) * Math.max(1, 0.92 / camera.aspect)));
+      camera.lookAt(target);
+    }
     function resize() {
       if (!element || disposed) return;
       const { width, height } = element.getBoundingClientRect();
       if (!width || !height) return;
-      const aspect = width / height;
-      camera.aspect = aspect;
-      camera.position.copy(target).add(new THREE.Vector3(
-        athlete === "runner" ? 0.63 : 0.53, 0.12, 1,
-      ).normalize().multiplyScalar((athlete === "runner" ? 4.55 : 4.65) * Math.max(1, 0.92 / aspect)));
-      camera.lookAt(target);
+      camera.aspect = width / height;
+      positionCamera();
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 500 ? 1.25 : 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 500 ? 1 : 1.5));
       renderer.setSize(width, height, false);
       renderer.render(scene, camera);
     }
+    const onScene = (event: Event) => {
+      const detail = (event as CustomEvent<{ athlete: Athlete; progress: number }>).detail;
+      if (detail.athlete !== athlete || disposed) return;
+      cameraProgress = detail.progress;
+      positionCamera();
+    };
+    const section = element.closest<HTMLElement>(".voyage-campaign");
+    if (section) {
+      const bounds = (athlete === "cyclist" ? section.querySelector<HTMLElement>(".voyage-object__sequence") : section)?.getBoundingClientRect();
+      if (bounds) cameraProgress = Math.max(0, Math.min(1, -bounds.top / Math.max(1, bounds.height - window.innerHeight)));
+    }
+    window.addEventListener("voyage:scene", onScene);
 
     const interval = window.matchMedia("(max-width: 767px)").matches ? 1000 / 30 : 1000 / 40;
     function tick(time: number) {
@@ -119,6 +140,7 @@ export default function AthleteScene({ athlete, visible, onReady, onError }: {
       stop();
       observer.disconnect();
       document.removeEventListener("visibilitychange", syncPage);
+      window.removeEventListener("voyage:scene", onScene);
       playback.current = null;
       mixer?.stopAllAction();
       if (model) {

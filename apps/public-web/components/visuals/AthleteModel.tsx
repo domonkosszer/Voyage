@@ -18,7 +18,10 @@ export function AthleteModel({ athlete }: { athlete: Athlete }) {
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReducedMotion(preference.matches);
+    const sync = () => {
+      setReducedMotion(preference.matches);
+      if (preference.matches) setReady(false);
+    };
     sync();
     preference.addEventListener("change", sync);
     return () => preference.removeEventListener("change", sync);
@@ -41,7 +44,7 @@ export function AthleteModel({ athlete }: { athlete: Athlete }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="voyage-athlete__poster" src={`/${athlete}/poster.png`} alt="" loading="lazy" decoding="async" />
       {activated && !reducedMotion && !failed && (
-        <AthleteScene athlete={athlete} visible={visible} onReady={() => setReady(true)} onError={() => setFailed(true)} />
+        <AthleteScene athlete={athlete} visible={visible} onReady={() => setReady(true)} onError={() => { setReady(false); setFailed(true); }} />
       )}
     </div>
   );

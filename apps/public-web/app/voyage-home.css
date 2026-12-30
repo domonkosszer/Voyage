@@ -59,10 +59,9 @@ body:has(.voyage-home) { height: auto; }
 .pace-instrument__note { border-top: 1px solid #979aa0; padding: 18px 0 0; font-family: Georgia, serif; font-size: 14px; font-style: italic; color: #595d63; }
 .voyage-paths { background: #e9eaec; }
 .voyage-paths__grid { display: grid; grid-template-columns: repeat(3, 1fr); margin: 90px 0 110px; border-top: 1px solid #b8bbc0; }
-.voyage-path { min-height: 360px; position: relative; padding: 28px 30px 60px 0; display: flex; flex-direction: column; border-bottom: 1px solid #b8bbc0; text-decoration: none; transition: padding-left .3s, background .3s; }
+.voyage-path { min-height: 360px; position: relative; padding: 28px 30px 60px 0; display: flex; flex-direction: column; border-bottom: 1px solid #b8bbc0; text-decoration: none; transition: background .3s; }
 .voyage-path + .voyage-path { border-left: 1px solid #b8bbc0; padding-left: 30px; }
-.voyage-path:hover { background: #e0e1e4; padding-left: 20px; }
-.voyage-path + .voyage-path:hover { padding-left: 40px; }
+.voyage-path:hover { background: #e0e1e4; }
 .voyage-path > span:first-child { font-size: 10px; font-weight: 600; letter-spacing: .15em; }
 .voyage-path strong { margin: auto 0 22px; font-family: Georgia, serif; font-size: clamp(34px, 3.6vw, 64px); font-weight: 400; letter-spacing: -.045em; }
 .voyage-path p { max-width: 280px; font-family: Georgia, serif; font-style: italic; font-size: 15px; line-height: 1.5; color: #5b5f65; }
@@ -101,35 +100,75 @@ body:has(.voyage-home) { height: auto; }
   .pace-instrument__controls p { margin-top: 0; }
   .voyage-paths__grid { display: block; margin: 70px 0; }
   .voyage-path, .voyage-path + .voyage-path { min-height: 270px; border-left: 0; padding-left: 0; }
-  .voyage-path:hover, .voyage-path + .voyage-path:hover { padding-left: 12px; }
   .voyage-footer { padding: 35px 22px; }
   .voyage-progress__header { margin: 70px auto 90px; }
   .voyage-progress__entry { grid-template-columns: 1fr; gap: 20px; padding: 24px 0 55px; }
 }
-/* Athlete studies share the existing section canvas; no framing, controls or extra section. */
-.voyage-athlete { width: clamp(255px, 27vw, 390px); aspect-ratio: 1; position: absolute; z-index: 0; pointer-events: none; opacity: 0; transform: translateY(16px); transition: opacity .8s ease, transform .8s ease; }
-.voyage-athlete.is-visible { opacity: 1; transform: none; }
-.voyage-athlete--runner { right: 5%; top: 23%; }
-.voyage-athlete--cyclist { right: 5%; top: clamp(155px, 14vw, 225px); }
+/* Campaign 001 → 002: one perspective language, crossing from dark effort into light velocity. */
+.voyage-campaign { --campaign-progress: .5; isolation: isolate; overflow: clip; }
+.voyage-campaign > .voyage-section-index { position: relative; z-index: 8; }
+.voyage-discover { min-height: max(950px, 110svh); }
+.voyage-discover::before { content: ""; position: absolute; z-index: 0; inset: 0; pointer-events: none; background: radial-gradient(ellipse 42% 58% at 72% 47%, #48515b80 0%, #2c333c4a 40%, transparent 100%); }
+.voyage-discover__content { z-index: 3; margin: auto 0 4.5%; padding: 90px 0 35px; }
+.voyage-discover h2 { max-width: 1050px; font-size: clamp(75px, 9.5vw, 170px); }
+.voyage-discover__copy, .voyage-discover .voyage-text-link { position: relative; z-index: 6; }
+.voyage-object { background: #e0e1e4; }
+.voyage-object__stage { min-height: max(900px, 100svh); position: relative; isolation: isolate; }
+.voyage-object__intro { position: relative; z-index: 3; padding-top: clamp(145px, 14vh, 205px); margin: 0; }
+.voyage-object h2 { font-size: clamp(80px, 8.4vw, 152px); }
+.voyage-object .pace-instrument { position: relative; z-index: 7; background: #e0e1e4; }
+.voyage-campaign__field { position: absolute; z-index: 1; inset: 0; pointer-events: none; overflow: hidden; }
+.voyage-campaign__horizon { position: absolute; width: 125%; height: 1px; left: -10%; top: 73%; background: currentColor; opacity: .17; transform: rotate(-3deg); }
+.voyage-campaign__lane { position: absolute; left: -30%; width: 150%; border-top: 1px solid currentColor; transform-origin: 85% 50%; opacity: .21; }
+.voyage-campaign__lane--a { top: 67%; transform: rotate(-12deg); }
+.voyage-campaign__lane--b { top: 74%; transform: rotate(-4deg); }
+.voyage-campaign__lane--c { top: 81%; transform: rotate(4deg); }
+.voyage-campaign__field--dark { color: #e9eaec; -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 27%, #000 55%); mask-image: linear-gradient(90deg, transparent 0%, transparent 27%, #000 55%); }
+.voyage-campaign__field--light { color: #1b1f24; }
+.voyage-campaign__field--light .voyage-campaign__lane { opacity: .19; }
+.voyage-campaign__ghost { position: absolute; z-index: 2; pointer-events: none; white-space: nowrap; font: 800 clamp(150px, 25vw, 470px)/.8 Arial, sans-serif; letter-spacing: -.095em; transform: translateX(calc(var(--campaign-progress) * -3vw + 1.5vw)); }
+.voyage-campaign__ghost--dark { right: -2%; bottom: 6%; color: #e9eaec; opacity: .075; }
+.voyage-campaign__ghost--light { right: -3%; bottom: 5%; color: transparent; -webkit-text-stroke: 1px #1b1f2440; }
+.voyage-athlete { position: absolute; z-index: 5; aspect-ratio: 1; pointer-events: none; opacity: 0; transition: opacity .7s ease; will-change: transform; }
+.voyage-athlete.is-visible { opacity: 1; }
+.voyage-athlete--runner { width: min(62vw, 920px); right: 8%; top: 10%; transform: translate3d(calc(var(--campaign-progress) * -5vw + 2.5vw), 0, 0); }
+.voyage-athlete--cyclist { width: min(70vw, 1000px); right: -6%; top: 0; transform: translate3d(calc(var(--campaign-progress) * -6vw + 3vw), 0, 0); }
 .voyage-athlete__poster, .voyage-athlete__canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .voyage-athlete__poster { opacity: 1; transition: opacity .55s ease; }
 .voyage-athlete__canvas { opacity: 0; transition: opacity .55s ease; }
 .voyage-athlete.is-ready .voyage-athlete__poster { opacity: 0; }
 .voyage-athlete.is-ready .voyage-athlete__canvas { opacity: 1; }
-@media (max-width: 1100px) {
-  .voyage-discover__content { padding-bottom: 20px; }
-  .voyage-object__intro { margin-bottom: 8px; }
-  .voyage-athlete { position: relative; top: auto; right: auto; margin: 0 4% 20px auto; width: clamp(245px, 39vw, 340px); }
+@media (min-width: 768px) and (max-width: 1100px) {
+  .voyage-discover { min-height: 850px; }
+  .voyage-discover__content { margin-bottom: 5%; }
+  .voyage-discover h2 { font-size: clamp(78px, 9vw, 115px); }
+  .voyage-object__stage { min-height: 800px; }
+  .voyage-athlete--runner { width: 72vw; right: -8%; top: 9%; }
+  .voyage-athlete--cyclist { width: 82vw; right: -11%; top: 7%; }
 }
 @media (max-width: 767px) {
-  .voyage-discover__content { padding-bottom: 4px; }
-  .voyage-athlete { width: min(72vw, 290px); margin: -4px 0 24px auto; }
-  .voyage-athlete--cyclist { margin: 0 0 16px auto; }
+  .voyage-discover { min-height: max(840px, 113svh); }
+  .voyage-discover::before { background: radial-gradient(ellipse 75% 38% at 66% 39%, #48515b91, transparent 90%); }
+  .voyage-discover__content { margin: auto 0 0; padding: 0 0 38px; }
+  .voyage-discover h2, .voyage-object h2 { font-size: clamp(51px, 12.4vw, 85px); }
+  .voyage-discover__copy { max-width: 310px; margin: 32px 0 19px; font-size: 15px; }
+  .voyage-object__stage { min-height: max(710px, 92svh); }
+  .voyage-object__intro { padding-top: 50px; }
+  .voyage-athlete--runner { width: 117vw; max-width: 520px; right: -21%; top: 21%; transform: translate3d(calc(var(--campaign-progress) * -7vw + 3.5vw), 0, 0); }
+  .voyage-athlete--cyclist { width: 116vw; max-width: 520px; right: -23%; top: 24%; transform: translate3d(calc(var(--campaign-progress) * -8vw + 4vw), 0, 0); }
+  .voyage-campaign__ghost { font-size: 34vw; }
+  .voyage-campaign__ghost--dark { bottom: 33%; right: -8%; }
+  .voyage-campaign__ghost--light { bottom: 13%; right: -10%; }
+  .voyage-campaign__horizon { top: 58%; }
+  .voyage-campaign__lane--a { top: 53%; }
+  .voyage-campaign__lane--b { top: 60%; }
+  .voyage-campaign__lane--c { top: 67%; }
+  .voyage-object .pace-instrument { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .voyage-hero__view { opacity: .32; transform: translate(-50%, -50%); }
   .voyage-hero__wordmark { opacity: 1; transform: none; }
   .pace-instrument__marker { animation: none !important; offset-distance: 0%; }
-  .voyage-athlete, .voyage-athlete__poster, .voyage-athlete__canvas { transition: none; transform: none; }
+  .voyage-athlete, .voyage-athlete__poster, .voyage-athlete__canvas { transition: none; }
   .voyage-athlete { opacity: 1; }
 }

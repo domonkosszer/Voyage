@@ -1,0 +1,81 @@
+/* Scroll-directed campaign: type is the runner's terrain; the front wheel opens the instrument. */
+.voyage-campaign { overflow: clip; isolation: isolate; }
+.voyage-discover { --run-approach: 0; --run-pull: 0; --run-dissolve: 0; height: 335svh; min-height: 0; padding: 0; display: block; background: #1b1f24; }
+.voyage-object { --cycle-charge: 0; --cycle-speed: 0; --cycle-iris: 0; padding: 0; background: #e0e1e4; }
+.voyage-object__sequence { height: 315svh; position: relative; }
+.voyage-campaign__stage, .voyage-object__stage { position: sticky; top: 0; width: 100%; height: 100svh; min-height: 0; overflow: clip; isolation: isolate; }
+.voyage-discover__stage { background: #1b1f24; color: #e9eaec; }
+.voyage-object__stage { background: #e0e1e4; color: #1b1f24; }
+.voyage-campaign__stage > .voyage-section-index { position: absolute; z-index: 10; left: 5vw; right: 5vw; top: clamp(28px, 5vw, 72px); }
+.voyage-campaign__field { inset: 0; z-index: 1; }
+.voyage-discover::before { display: none; }
+.voyage-discover__stage::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 48% 60% at 68% 51%, #48515b80, transparent 100%); opacity: calc(1 - var(--run-dissolve)); pointer-events: none; }
+.voyage-campaign__horizon { top: 70%; transform: rotate(calc(-3deg + var(--run-pull, 0) * 5deg)); }
+.voyage-campaign__lane { transform-origin: 80% 50%; }
+.voyage-campaign__field--dark .voyage-campaign__lane--a { transform: rotate(calc(-12deg + var(--run-pull) * 9deg)) translateY(calc(var(--run-approach) * -4vh)); }
+.voyage-campaign__field--dark .voyage-campaign__lane--b { transform: rotate(calc(-4deg + var(--run-pull) * 6deg)); }
+.voyage-campaign__field--dark .voyage-campaign__lane--c { transform: rotate(calc(4deg + var(--run-pull) * 4deg)); }
+.voyage-runner__track { position: absolute; left: -10%; top: 73%; width: 120%; border-top: 1px solid currentColor; opacity: calc(.14 + var(--run-pull) * .27); transform: translateY(calc(var(--run-approach) * -6vh)) scaleX(calc(.45 + var(--run-pull) * .55)); transform-origin: 75% 50%; }
+.voyage-runner__type { position: absolute; z-index: 3; top: 23%; left: 5vw; right: -40vw; font: 500 clamp(80px, 11.6vw, 200px)/.86 Arial, Helvetica, sans-serif; letter-spacing: calc(-.079em + var(--run-approach) * .035em); white-space: nowrap; pointer-events: none; opacity: calc(1 - var(--run-dissolve) * .92); transform-origin: left center; transform: translateY(calc(var(--run-approach) * -1vh)) scale(calc(1 + var(--run-approach) * .12)); }
+.voyage-runner__line { display: block; width: max-content; transform-origin: left center; }
+.voyage-runner__line--1 { transform: translateX(calc(var(--run-approach) * -3vw + var(--run-pull) * 12vw)); }
+.voyage-runner__line--2 { transform: translateX(calc(var(--run-approach) * 2vw + var(--run-pull) * 20vw)); }
+.voyage-runner__line--3 { transform: translateX(calc(var(--run-approach) * -1vw + var(--run-pull) * 29vw)); }
+.voyage-discover__content { position: absolute; z-index: 8; bottom: clamp(35px, 6vh, 90px); left: 5vw; padding: 0; margin: 0; opacity: calc(1 - var(--run-pull) * .96); transform: translateY(calc(var(--run-pull) * 4vh)); pointer-events: auto; }
+.voyage-discover__copy { margin: 0 0 16px; max-width: 430px; }
+.voyage-discover__content .voyage-text-link { pointer-events: auto; }
+.voyage-athlete--runner { z-index: 5; width: min(63vw, 900px); right: 6%; top: 4%; transform-origin: center center; transform: translate3d(calc(var(--run-pull) * 62vw - 12vw), calc(var(--run-approach) * 5vh), 0) scale(calc(.58 + var(--run-approach) * .4)); }
+.voyage-runner__portal { position: absolute; inset: 0; z-index: 11; background: #e0e1e4; clip-path: circle(calc(var(--run-dissolve) * 145vmax) at 80% 56%); pointer-events: none; }
+.voyage-runner__portal::after { content: ""; position: absolute; inset: 55% -20% -20%; background: repeating-linear-gradient(0deg, transparent 0 36px, #1b1f24 37px, transparent 38px), repeating-linear-gradient(90deg, transparent 0 68px, #1b1f24 69px, transparent 70px); opacity: calc(var(--run-dissolve) * .13); transform: perspective(350px) rotateX(68deg) rotateZ(-4deg); pointer-events: none; }
+.voyage-object__intro { position: absolute; top: 23%; left: 5vw; z-index: 4; padding: 0; margin: 0; opacity: calc(1 - var(--cycle-speed) * .94); transform: translate3d(calc(var(--cycle-charge) * -2vw), calc(var(--cycle-charge) * -4vh), 0); pointer-events: none; }
+.voyage-object h2 { font-size: clamp(78px, 8.2vw, 148px); }
+.voyage-campaign__field--light .voyage-campaign__horizon { transform: rotate(calc(-3deg + var(--cycle-speed) * 9deg)); }
+.voyage-campaign__field--light .voyage-campaign__lane--a { transform: rotate(calc(-12deg - var(--cycle-charge) * 9deg)); }
+.voyage-campaign__field--light .voyage-campaign__lane--b { transform: rotate(calc(-4deg - var(--cycle-charge) * 7deg)); }
+.voyage-campaign__field--light .voyage-campaign__lane--c { transform: rotate(calc(4deg + var(--cycle-charge) * 7deg)); }
+.voyage-cyclist__grid { position: absolute; top: 64%; left: -25%; width: 150%; height: 70%; transform-origin: 65% 0; transform: perspective(350px) rotateX(68deg) rotateZ(calc(-4deg + var(--cycle-speed) * 8deg)) translateY(calc(var(--cycle-speed) * -10%)); background: repeating-linear-gradient(0deg, transparent 0 37px, #1b1f242e 38px, transparent 39px), repeating-linear-gradient(90deg, transparent 0 69px, #1b1f242e 70px, transparent 71px); opacity: calc(.2 + var(--cycle-speed) * .3); }
+.voyage-cyclist__wheel { position: absolute; z-index: 2; width: clamp(135px, 18vw, 280px); aspect-ratio: 1; top: 76%; left: 55%; border: 1px solid #1b1f2470; border-radius: 50%; box-shadow: 0 0 0 40px #1b1f2408; transform: translate(-50%, -50%) scale(calc(.65 + var(--cycle-charge) * 3.7)); opacity: calc(.22 + var(--cycle-charge) * .3 - var(--cycle-iris) * .5); pointer-events: none; }
+.voyage-cyclist__wheel--front { left: 83%; top: 79%; transform: translate(-50%, -50%) scale(calc(.65 + var(--cycle-charge) * 5)); }
+.voyage-cyclist__speed { position: absolute; z-index: 3; width: 120%; left: -10%; top: 44%; border-top: 1px solid #1b1f24; transform: scaleX(var(--cycle-speed)); transform-origin: right center; opacity: calc(var(--cycle-speed) * .22); }
+.voyage-cyclist__tunnel { position: absolute; inset: 17% -50% 0 10%; z-index: 3; pointer-events: none; opacity: calc(var(--cycle-charge) * (1 - var(--cycle-iris))); transform: perspective(780px) rotateY(calc(-18deg - var(--cycle-speed) * 19deg)); transform-origin: 75% center; }
+.voyage-cyclist__tunnel span { display: block; width: max-content; font: 800 clamp(100px, 17vw, 270px)/1.15 Arial, sans-serif; letter-spacing: -.085em; color: transparent; -webkit-text-stroke: 1px #1b1f2480; transform: translateX(calc(var(--cycle-speed) * -40vw)); }
+.voyage-athlete--cyclist { z-index: 5; width: min(72vw, 990px); top: 4%; right: -5%; transform: translate3d(calc(var(--cycle-speed) * -12vw), calc(var(--cycle-charge) * -2vh), 0) scale(calc(.87 + var(--cycle-charge) * .15)); }
+.voyage-cyclist__aperture { position: absolute; z-index: 9; width: 12vw; height: 12vw; left: 83%; top: 69%; border-radius: 50%; background: #e9eaec; border: 1px solid #1b1f24; transform: translate(-50%, -50%) scale(calc(.001 + var(--cycle-iris) * 19)); opacity: var(--cycle-iris); pointer-events: none; }
+.voyage-object .pace-instrument { position: relative; z-index: 2; margin: 0; padding: 32px 5vw 0; background: #e9eaec; }
+@media (max-width: 767px) {
+  .voyage-discover { height: 310svh; min-height: 0; }
+  .voyage-object__sequence { height: 285svh; }
+  .voyage-campaign__stage > .voyage-section-index { left: 22px; right: 22px; top: 30px; }
+  .voyage-campaign__stage > .voyage-section-index span:last-child { display: none; }
+  .voyage-runner__type { top: 20%; left: 22px; font-size: clamp(59px, 13.8vw, 105px); line-height: .95; right: -120vw; letter-spacing: calc(-.07em + var(--run-approach) * .035em); transform: translateY(calc(var(--run-approach) * -3vh)) scale(calc(1 + var(--run-approach) * .14)); }
+  .voyage-athlete--runner { width: 113vw; max-width: 570px; top: 29%; right: -22%; transform: translate3d(calc(var(--run-pull) * 87vw - 8vw), calc(var(--run-approach) * 2vh), 0) scale(calc(.66 + var(--run-approach) * .39)); }
+  .voyage-discover__content { bottom: 7%; left: 22px; right: 22px; opacity: calc(1 - var(--run-pull)); }
+  .voyage-discover__copy { max-width: 300px; font-size: 14px; }
+  .voyage-object__intro { top: 17%; left: 22px; right: 22px; }
+  .voyage-object h2 { font-size: clamp(56px, 12vw, 88px); }
+  .voyage-athlete--cyclist { width: 125vw; max-width: 620px; top: 36%; right: -31%; transform: translate3d(calc(var(--cycle-speed) * -13vw), 0, 0) scale(calc(.81 + var(--cycle-charge) * .19)); }
+  .voyage-cyclist__wheel { width: 31vw; left: 45%; top: 75%; }
+  .voyage-cyclist__wheel--front { left: 82%; top: 75%; }
+  .voyage-cyclist__grid { top: 69%; }
+  .voyage-cyclist__tunnel { inset: 32% -80% 0 0; }
+  .voyage-cyclist__tunnel span { font-size: 28vw; }
+  .voyage-cyclist__aperture { left: 82%; top: 75%; width: 20vw; height: 20vw; }
+  .voyage-object .pace-instrument { padding: 25px 22px 0; }
+}
+@media (max-width: 359px) {
+  .voyage-runner__type { font-size: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voyage-discover, .voyage-object__sequence { height: auto; min-height: 0; }
+  .voyage-campaign__stage { position: relative; min-height: 850px; height: 100svh; }
+  .voyage-runner__type { font-size: clamp(65px, 10vw, 155px); }
+  .voyage-runner__portal, .voyage-cyclist__aperture, .voyage-cyclist__tunnel { display: none; }
+  .voyage-athlete--runner { transform: none; width: min(60vw, 850px); }
+  .voyage-athlete--cyclist { transform: none; width: min(70vw, 960px); }
+  .voyage-discover__content, .voyage-object__intro { opacity: 1; transform: none; }
+  @media (max-width: 767px) {
+    .voyage-campaign__stage { min-height: 820px; }
+    .voyage-athlete--runner { width: 113vw; top: 29%; right: -22%; }
+    .voyage-athlete--cyclist { width: 125vw; top: 36%; right: -31%; }
+  }
+}
