@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HeroScroll } from "../../components/visuals/HeroScroll";
 import { PaceTrack } from "../../components/visuals/PaceTrack";
+import { AthleteModel } from "../../components/visuals/AthleteModel";
 
 export default function HomePage() {
   return (
@@ -14,10 +15,12 @@ export default function HomePage() {
           <p className="voyage-discover__copy">For those who refuse to settle, every achievement reveals another standard. The work continues.</p>
           <Link className="voyage-text-link" href="/about">THE STORY BEHIND VOYAGE</Link>
         </div>
+        <AthleteModel athlete="runner" />
       </section>
       <section className="voyage-object" aria-labelledby="object-title">
         <div className="voyage-section-index"><span>THE WORK / 002</span><span>AN INTERACTIVE STUDY</span></div>
         <div className="voyage-object__intro"><p className="voyage-eyebrow">THE STANDARD KEEPS RISING</p><h2 id="object-title">There is<br /><em>always another<br />level.</em></h2></div>
+        <AthleteModel athlete="cyclist" />
         <PaceTrack />
       </section>
       <section className="voyage-paths" aria-label="Explore Voyage">
