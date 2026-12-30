@@ -85,6 +85,112 @@ body:has(.voyage-editorial.is-dark:not(.is-embedded)) {
   --accent-text: #5a606c;
 }
 
+/* Compact long-form reading density (opt-in via design.json "density": "compact") */
+.voyage-editorial[data-density="compact"] {
+  --size: clamp(17px, 1.24vw, 21px);
+}
+
+.voyage-editorial[data-density="compact"] .ve-hero {
+  height: clamp(280px, 38vw, 56svh);
+}
+
+.voyage-editorial[data-density="compact"] .ve-hero-sub {
+  font-size: clamp(16px, 1.65vw, 26px);
+  max-width: 42ch;
+}
+
+.voyage-editorial[data-density="compact"] .ve-body-wrap {
+  padding-top: clamp(28px, 3.2vw, 52px);
+  padding-bottom: clamp(44px, 5vw, 76px);
+}
+
+.voyage-editorial[data-density="compact"] .ve-content {
+  max-width: 54ch;
+}
+
+.voyage-editorial[data-density="compact"] .article-body {
+  line-height: 1.56;
+}
+
+.voyage-editorial[data-density="compact"] .article-body > * + * {
+  margin-top: 0.85em;
+}
+
+.voyage-editorial[data-density="compact"] .article-body h2 {
+  font-size: clamp(28px, 3.1vw, 48px);
+  line-height: 0.98;
+  margin-top: 1.75em;
+  margin-bottom: 0.55em;
+}
+
+.voyage-editorial[data-density="compact"] .article-body .article-tone-lead {
+  font-size: 1.18em;
+  line-height: 1.32;
+  letter-spacing: -0.025em;
+}
+
+.voyage-editorial[data-density="compact"] .article-body blockquote,
+.voyage-editorial[data-density="compact"] .article-body .article-quote {
+  margin: 1.2em 0;
+  padding: 0.45em 0 0.45em 0.95em;
+  font-size: clamp(20px, 1.85vw, 30px);
+  line-height: 1.24;
+  letter-spacing: -0.03em;
+}
+
+.voyage-editorial[data-density="compact"] .article-body blockquote.article-align-center,
+.voyage-editorial[data-density="compact"] .article-body .article-quote.article-align-center {
+  padding: 0.8em 0.5em;
+}
+
+.voyage-editorial[data-density="compact"] .article-body .article-statement {
+  margin: 1.35em 0;
+  padding: clamp(18px, 2vw, 28px);
+  font-size: clamp(17px, 1.3vw, 22px);
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.voyage-editorial[data-density="compact"] .article-body .article-figure {
+  margin: 1.45em auto;
+}
+
+.voyage-editorial[data-density="compact"] .article-body .article-figure--small {
+  max-width: 150px;
+  margin: 0.6em auto 1.1em;
+}
+
+.voyage-editorial[data-density="compact"] .article-body .article-figure--wide {
+  width: min(100%, 44rem);
+  margin-left: auto;
+  transform: none;
+}
+
+.voyage-editorial[data-density="compact"] .article-body .article-figure img {
+  max-height: 58svh;
+  object-fit: cover;
+}
+
+.voyage-editorial[data-density="compact"] .article-body .article-gallery {
+  width: min(100%, 44rem);
+  margin: 1.45em auto;
+  margin-left: auto;
+  transform: none;
+}
+
+.voyage-editorial[data-density="compact"] .article-body .article-divider--line,
+.voyage-editorial[data-density="compact"] .article-body .article-divider--marks {
+  margin: 1.5em 0;
+}
+
+.voyage-editorial[data-density="compact"] .ve-signoff {
+  padding-block: clamp(40px, 5vw, 76px);
+}
+
+.voyage-editorial[data-density="compact"] .ve-signoff-head {
+  font-size: clamp(42px, 6.5vw, 108px);
+}
+
 .voyage-editorial.is-dark[data-accent="silver"] {
   --accent: #b7becb;
   --accent-text: #d3d8e2;
@@ -382,9 +488,11 @@ body:has(.voyage-editorial.is-dark:not(.is-embedded)) {
 .voyage-editorial .ve-title-wrap {
   flex: 1;
   min-width: 0;
+  overflow: hidden;
 }
 
 .voyage-editorial .ve-title {
+  display: inline-block;
   margin: 0;
   font-family: var(--sans);
   font-weight: 700;
@@ -1158,7 +1266,14 @@ body:has(.voyage-editorial.is-dark:not(.is-embedded)) {
   pointer-events: none;
 }
 
+.voyage-editorial .ve-hero-title-wrap {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
 .voyage-editorial .ve-hero-title {
+  display: inline-block;
   margin: 0;
   font-family: var(--sans);
   font-weight: 700;
@@ -1166,7 +1281,7 @@ body:has(.voyage-editorial.is-dark:not(.is-embedded)) {
   line-height: 0.86;
   letter-spacing: -0.055em;
   text-transform: uppercase;
-  text-wrap: balance;
+  white-space: nowrap;
 }
 
 .voyage-editorial .ve-hero-sub {

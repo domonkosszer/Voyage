@@ -16,7 +16,7 @@ export function safeArticleUrl(url: string): boolean {
 
 export type TextAlign = "left" | "center" | "right";
 export type ParagraphTone = "normal" | "lead" | "note";
-export type ImageSize = "normal" | "wide";
+export type ImageSize = "small" | "normal" | "wide";
 export type DividerVariant = "line" | "marks";
 
 export type InlineRun =
@@ -188,7 +188,7 @@ export function parseArticleBlocks(markdown: string): ArticleBlock[] {
       for (const part of parts.slice(1)) {
         if (part.startsWith("size=")) {
           const val = part.slice(5).trim();
-          if (val === "wide" || val === "normal") size = val;
+          if (val === "wide" || val === "normal" || val === "small") size = val;
         } else if (part.startsWith("caption=")) {
           caption = part.slice(8).trim();
         }
@@ -739,7 +739,8 @@ export function tiptapDocToMarkdown(doc: TiptapNode): string {
       case "articleImage": {
         const src = typeof node.attrs?.src === "string" ? node.attrs.src.trim() : "";
         if (!safeArticleUrl(src)) break;
-        const size: ImageSize = node.attrs?.size === "wide" ? "wide" : "normal";
+        const size: ImageSize =
+          node.attrs?.size === "wide" ? "wide" : node.attrs?.size === "small" ? "small" : "normal";
         const caption = typeof node.attrs?.caption === "string" ? sanitizeCaption(node.attrs.caption) : "";
         const parts = [src, `size=${size}`];
         if (caption) parts.push(`caption=${caption}`);

@@ -5,6 +5,7 @@ export type EditorialPaper = "light" | "dark";
 export type EditorialFont = "serif" | "sans";
 export type EditorialAccent = "cobalt" | "monochrome" | "signal" | "silver";
 export type EditorialHeroStyle = "masthead" | "fullbleed" | "minimal";
+export type EditorialDensity = "standard" | "compact";
 
 export type TelemetryItem = {
   label: string;
@@ -17,6 +18,7 @@ export type ArticleDesign = {
   paper: EditorialPaper;
   font: EditorialFont;
   accent: EditorialAccent;
+  density?: EditorialDensity;
   issueLabel?: string;
   previewQuote?: string;
   showStamp?: boolean;
@@ -100,6 +102,7 @@ const PAPER_SET = new Set<EditorialPaper>(["light", "dark"]);
 const FONT_SET = new Set<EditorialFont>(["serif", "sans"]);
 const ACCENT_SET = new Set<EditorialAccent>(["cobalt", "monochrome", "signal", "silver"]);
 const HERO_STYLE_SET = new Set<EditorialHeroStyle>(["masthead", "fullbleed", "minimal"]);
+const DENSITY_SET = new Set<EditorialDensity>(["standard", "compact"]);
 
 function cleanText(value: unknown, maxLen = 160): string | undefined {
   if (typeof value !== "string") return undefined;
@@ -150,6 +153,10 @@ export function sanitizeArticleDesign(
     typeof obj.accent === "string" && ACCENT_SET.has(obj.accent as EditorialAccent)
       ? (obj.accent as EditorialAccent)
       : fallback.accent;
+  const density =
+    typeof obj.density === "string" && DENSITY_SET.has(obj.density as EditorialDensity)
+      ? (obj.density as EditorialDensity)
+      : fallback.density;
 
   const issueLabel = obj.issueLabel === undefined ? fallback.issueLabel : cleanText(obj.issueLabel, 60);
   const previewQuote = obj.previewQuote === undefined ? fallback.previewQuote : cleanText(obj.previewQuote, 240);
@@ -232,6 +239,7 @@ export function sanitizeArticleDesign(
     paper,
     font,
     accent,
+    ...(density && density !== "standard" ? { density } : {}),
     ...(issueLabel ? { issueLabel } : {}),
     ...(previewQuote ? { previewQuote } : {}),
     ...(showStamp ? { showStamp: true } : {}),

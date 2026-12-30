@@ -164,7 +164,6 @@ export function EditorialShell({
   const [openPanel, setOpenPanel] = useState<"reading" | "chapters" | null>(null);
   const [chapters, setChapters] = useState<ChapterItem[]>([]);
   const [activeChapterId, setActiveChapterId] = useState<string | null>(null);
-  const [titleWrapped, setTitleWrapped] = useState(false);
   const [heroClean, setHeroClean] = useState(false);
 
   const shellRef = useRef<HTMLDivElement>(null);
@@ -173,6 +172,8 @@ export function EditorialShell({
   const contentRef = useRef<HTMLDivElement>(null);
   const titleWrapRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const heroTitleWrapRef = useRef<HTMLDivElement>(null);
+  const heroTitleRef = useRef<HTMLHeadingElement>(null);
 
   const togglePaper = useCallback(() => {
     setIsDark((prev) => !prev);
@@ -197,52 +198,70 @@ export function EditorialShell({
     meta.content = color;
   }, [isDark, embedded]);
 
-  // Fit the display title cleanly to the available width beside the blue VOYAGE star.
+  // Fit masthead and full-bleed hero titles strictly onto ONE line.
+  // Short titles keep their exact natural size; only overflowing titles scale down.
+  // Width-guarded so fontSize height changes never re-trigger ResizeObserver loops.
   useIsoLayoutEffect(() => {
-    const wrap = titleWrapRef.current;
-    const h1 = titleRef.current;
-    if (!wrap || !h1) return;
+    let lastMastWidth = -1;
+    let lastHeroWidth = -1;
 
-    const fit = () => {
-      const available = wrap.clientWidth;
+    const fitOneLine = (
+      wrap: HTMLDivElement | null,
+      h1: HTMLHeadingElement | null,
+      mode: "masthead" | "hero",
+      force: boolean
+    ) => {
+      if (!wrap || !h1) return;
+      const available = Math.floor(wrap.clientWidth);
       if (available <= 0) return;
 
-      const isCompact = embedded ? available < 540 : window.innerWidth <= 740;
-      const maxSize = isCompact
-        ? Math.min(82, available * 0.22)
-        : Math.min(220, available * 0.19);
-      const minSingleLine = isCompact ? 26 : 44;
+      const prevWidth = mode === "hero" ? lastHeroWidth : lastMastWidth;
+      if (!force && available === prevWidth) return;
+      if (mode === "hero") lastHeroWidth = available;
+      else lastMastWidth = available;
 
+      const minPx = 14;
       h1.classList.remove("is-wrapped");
-      h1.style.fontSize = `${maxSize}px`;
 
-      const naturalWidth = h1.scrollWidth;
-      if (naturalWidth <= available) {
-        setTitleWrapped(false);
-        return;
+      let baseSize: number;
+      if (mode === "hero") {
+        // Measure natural CSS clamp(44px, 11vw, 180px) so short titles stay 100% untouched.
+        h1.style.fontSize = "";
+        baseSize = Number.parseFloat(window.getComputedStyle(h1).fontSize) || 44;
+      } else {
+        const isCompact = embedded ? available < 540 : window.innerWidth <= 740;
+        baseSize = isCompact ? Math.min(82, available * 0.22) : Math.min(220, available * 0.19);
+        h1.style.fontSize = `${baseSize}px`;
       }
 
-      const scaled = (maxSize * (available - 2)) / naturalWidth;
-      if (scaled >= minSingleLine) {
-        h1.style.fontSize = `${Math.floor(scaled)}px`;
-        setTitleWrapped(false);
-      } else {
-        h1.classList.add("is-wrapped");
-        const wrappedSize = clamp(isCompact ? available * 0.115 : available * 0.085, 28, 104);
-        h1.style.fontSize = `${Math.round(wrappedSize)}px`;
-        setTitleWrapped(true);
+      const naturalWidth = Math.ceil(h1.getBoundingClientRect().width);
+      if (naturalWidth <= available) return;
+
+      let next = Math.max(minPx, Math.floor((baseSize * (available - 4)) / naturalWidth));
+      h1.style.fontSize = `${next}px`;
+
+      while (Math.ceil(h1.getBoundingClientRect().width) > available && next > minPx) {
+        next -= 1;
+        h1.style.fontSize = `${next}px`;
       }
     };
 
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(wrap);
-    window.addEventListener("resize", fit);
-    document.fonts?.ready.then(fit).catch(() => {});
+    const fitAll = (force = false) => {
+      fitOneLine(titleWrapRef.current, titleRef.current, "masthead", force);
+      fitOneLine(heroTitleWrapRef.current, heroTitleRef.current, "hero", force);
+    };
+
+    fitAll(true);
+    const onResize = () => fitAll(false);
+    const ro = new ResizeObserver(onResize);
+    if (titleWrapRef.current) ro.observe(titleWrapRef.current);
+    if (heroTitleWrapRef.current) ro.observe(heroTitleWrapRef.current);
+    window.addEventListener("resize", onResize);
+    document.fonts?.ready.then(() => fitAll(true)).catch(() => {});
 
     return () => {
       ro.disconnect();
-      window.removeEventListener("resize", fit);
+      window.removeEventListener("resize", onResize);
     };
   }, [title, design.hero.style, design.template, embedded]);
 
@@ -356,6 +375,7 @@ export function EditorialShell({
       data-template={design.template}
       data-accent={design.accent}
       data-hero={design.hero.style}
+      data-density={design.density || "standard"}
       className={`voyage-editorial${isDark ? " is-dark" : ""}${isSans ? " is-sans" : ""}${embedded ? " is-embedded" : ""}${previewMobile ? " is-preview-mobile" : ""}`}
       style={{ ["--zoom" as string]: String(zoomFactor) }}
     >
@@ -513,7 +533,11 @@ export function EditorialShell({
             <div className={`ve-hero${heroClean ? " is-clean" : ""}`}>
               <img className="ve-hero-img" src={heroImageUrl} alt={design.hero.caption || title} />
               <div className="ve-hero-overlay">
-                <h1 className="ve-hero-title">{title}</h1>
+                <div ref={heroTitleWrapRef} className="ve-hero-title-wrap">
+                  <h1 ref={heroTitleRef} className="ve-hero-title">
+                    {title}
+                  </h1>
+                </div>
                 {excerpt?.trim() && <p className="ve-hero-sub">{excerpt.trim()}</p>}
               </div>
               <button
@@ -539,7 +563,7 @@ export function EditorialShell({
             <div className="ve-mast">
               <div className="ve-name">
                 <div ref={titleWrapRef} className="ve-title-wrap">
-                  <h1 ref={titleRef} className={`ve-title${titleWrapped ? " is-wrapped" : ""}`}>
+                  <h1 ref={titleRef} className="ve-title">
                     {title}
                   </h1>
                 </div>

@@ -178,7 +178,16 @@ export function ArticleContent({ content }: { content: string }) {
 
           case "image":
             return (
-              <figure key={key} className={`article-figure ${block.size === "wide" ? "article-figure--wide" : ""}`}>
+              <figure
+                key={key}
+                className={`article-figure ${
+                  block.size === "wide"
+                    ? "article-figure--wide"
+                    : block.size === "small"
+                      ? "article-figure--small"
+                      : ""
+                }`.trim()}
+              >
                 <img src={block.src} alt={block.caption || "Article visual"} loading="lazy" />
                 {block.caption && <figcaption>{block.caption}</figcaption>}
               </figure>
