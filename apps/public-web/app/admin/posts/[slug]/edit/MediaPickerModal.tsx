@@ -179,6 +179,13 @@ export function MediaPickerModal({
                 <div className="flex gap-2">
                   <button
                     type="button"
+                    onClick={() => setSize("small")}
+                    className={`rounded border px-3 py-1 text-xs font-medium ${size === "small" ? "border-black bg-black text-white" : "border-neutral-300"}`}
+                  >
+                    Klein (Icon / Detail)
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setSize("normal")}
                     className={`rounded border px-3 py-1 text-xs font-medium ${size === "normal" ? "border-black bg-black text-white" : "border-neutral-300"}`}
                   >
@@ -203,7 +210,7 @@ export function MediaPickerModal({
               <span>{uploading ? "Lädt hoch..." : "Neues Bild hochladen"}</span>
               <input
                 type="file"
-                accept="image/png,image/jpeg,image/webp"
+                accept="image/png,image/jpeg,image/webp,image/gif"
                 className="hidden"
                 disabled={uploading}
                 onChange={(e) => handleUpload(e.target.files?.[0] || null)}

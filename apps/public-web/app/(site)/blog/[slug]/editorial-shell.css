@@ -851,6 +851,10 @@ body:has(.voyage-editorial.is-dark:not(.is-embedded)) {
   font-style: italic;
 }
 
+.voyage-editorial[data-accent="monochrome"] .article-body .article-statement em {
+  color: var(--bg);
+}
+
 /* Lists — clean hairline editorial rhythm */
 .voyage-editorial .article-body ul,
 .voyage-editorial .article-body ol {
@@ -1559,6 +1563,11 @@ body:has(.voyage-editorial.is-dark:not(.is-embedded)) {
   stroke: var(--accent);
   stroke-width: 3.4;
   stroke-linecap: round;
+}
+
+.voyage-editorial[data-accent="monochrome"] .article-body .article-statement .article-ink-ring,
+.voyage-editorial[data-accent="monochrome"] .article-body .article-manifesto .article-ink-ring {
+  stroke: var(--bg);
 }
 
 .voyage-editorial .article-ink-mark:hover .article-ink-ring path {
