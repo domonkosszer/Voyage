@@ -1,0 +1,184 @@
+/* An open editorial surface, continuous with the cyclist's ground. */
+.movement-study {
+  position: relative;
+  z-index: 2;
+  padding: clamp(48px, 6vw, 96px) 5vw clamp(64px, 8vw, 128px);
+  background: #e0e1e4;
+  color: #1b1f24;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.movement-study *,
+.movement-study *::before,
+.movement-study *::after { box-sizing: border-box; }
+
+.movement-study__chapter,
+.movement-study__readout {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: .14em;
+}
+
+/* Specific enough to resist legacy .voyage-object h2 typography. */
+.movement-study .movement-study__title {
+  margin: clamp(64px, 8vw, 128px) 0 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(32px, 6.9vw, 120px);
+  font-weight: 700;
+  line-height: .99;
+  letter-spacing: -.065em;
+}
+
+.movement-study__title > span { display: block; }
+.movement-study__title > span + span { margin-left: 12%; }
+
+.movement-study__editorial {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 32px;
+  margin: clamp(40px, 5vw, 80px) 0 clamp(72px, 9vw, 144px);
+}
+
+.movement-study__maxim {
+  margin: 0 0 0 12%;
+  font: italic 400 clamp(22px, 2.4vw, 36px)/1.2 Georgia, "Times New Roman", serif;
+  letter-spacing: -.035em;
+}
+
+.movement-study__intro {
+  justify-self: end;
+  margin: 0;
+  max-width: 32ch;
+  color: #50545a;
+  font-size: clamp(12px, 1.1vw, 15px);
+  line-height: 1.65;
+}
+
+.movement-study__instrument { width: 100%; }
+.movement-study__readout { color: #50545a; }
+.movement-study__readout > span:last-child { text-align: right; }
+
+.movement-study__track {
+  position: relative;
+  height: 72px;
+  padding: 0 6px;
+}
+
+.movement-study__rail {
+  position: relative;
+  top: 50%;
+  height: 1px;
+  background: #8d9197;
+}
+
+.movement-study__rail::before,
+.movement-study__rail::after {
+  position: absolute;
+  top: -4px;
+  width: 1px;
+  height: 9px;
+  background: #6a6e74;
+  content: "";
+}
+.movement-study__rail::before { left: 0; }
+.movement-study__rail::after { right: 0; }
+
+/* A full-width carrier makes percentage transforms responsive without layout reads. */
+.movement-study__marker {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform: translate3d(0, 0, 0);
+}
+.movement-study__marker > span {
+  position: absolute;
+  top: -10px;
+  left: -2px;
+  width: 4px;
+  height: 21px;
+  background: currentColor;
+}
+
+.movement-study__controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+.movement-study__paces { display: flex; gap: clamp(14px, 2.6vw, 42px); }
+
+.movement-study button {
+  min-height: 48px;
+  border: 0;
+  border-radius: 0;
+  padding: 12px 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: 600 11px/1.4 Arial, Helvetica, sans-serif;
+  letter-spacing: .12em;
+}
+
+.movement-study__paces button {
+  min-width: 48px;
+  color: #50545a;
+  border-bottom: 2px solid transparent;
+}
+.movement-study__paces button[aria-pressed="true"] {
+  color: #1b1f24;
+  border-bottom-color: currentColor;
+}
+.movement-study button:hover:not(:disabled) { color: #000; text-decoration: underline; text-underline-offset: 5px; }
+.movement-study button:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+.movement-study button:disabled { color: #60646a; cursor: not-allowed; }
+
+.movement-study .movement-study__toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: clamp(36px, 5vw, 80px);
+  border-bottom: 1px solid currentColor;
+}
+.movement-study__toggle > span:last-child { font-size: 22px; font-weight: 400; line-height: 1; }
+
+.movement-study__note {
+  margin: 28px 0 0;
+  color: #50545a;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+@media (min-width: 1800px) {
+  .movement-study .movement-study__title { font-size: 6.7vw; }
+}
+
+@media (max-width: 767px) {
+  .movement-study { padding: 48px 22px 72px; }
+  .movement-study__chapter { font-size: 9px; gap: 16px; }
+  .movement-study__chapter > span:last-child { max-width: 14ch; text-align: right; }
+  .movement-study .movement-study__title {
+    margin-top: 72px;
+    font-size: clamp(30px, 6.7vw, 52px);
+    line-height: 1.07;
+    letter-spacing: -.06em;
+  }
+  .movement-study__title > span + span { margin-left: 5%; }
+  .movement-study__editorial { grid-template-columns: 1fr; gap: 28px; margin: 32px 0 64px; }
+  .movement-study__maxim { margin-left: 5%; }
+  .movement-study__intro { justify-self: end; }
+  .movement-study__readout { font-size: 9px; letter-spacing: .08em; gap: 12px; }
+  .movement-study__controls { align-items: stretch; flex-direction: column; gap: 22px; }
+  .movement-study__paces { gap: 28px; }
+  .movement-study .movement-study__toggle { min-height: 56px; }
+  .movement-study__note { max-width: 44ch; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Belt-and-braces: retain a readable stationary marker before JS responds. */
+  .movement-study__marker { transform: none !important; }
+}
