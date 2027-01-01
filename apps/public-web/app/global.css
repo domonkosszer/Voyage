@@ -211,6 +211,11 @@ html {
     width: 100%;
 }
 
+.article-body .article-figure--small {
+    max-width: 210px;
+    margin: 1.8em auto 1.4em;
+}
+
 .article-body .article-figure--wide {
     width: min(92vw, 62rem);
     margin-left: 50%;

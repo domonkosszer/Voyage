@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "template": "letter",
+  "paper": "light",
+  "font": "serif",
+  "accent": "monochrome",
+  "density": "compact",
+  "issueLabel": "A New Year's Letter",
+  "previewQuote": "A prince always finds a way, you know.",
+  "showStamp": true,
+  "hero": {
+    "style": "fullbleed",
+    "image": "cover",
+    "caption": "A small prince sits on a crescent moon above the clouds.",
+    "tornEdge": true
+  },
+  "signoff": {
+    "lead": "A prince always finds a way, you know.",
+    "headline": "Fail big.",
+    "signature": "VOYAGE · 2027"
+  }
+}
