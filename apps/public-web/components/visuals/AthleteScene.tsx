@@ -132,7 +132,7 @@ export default function AthleteScene({ athlete, visible, onReady, onError }: {
       resize();
       onReady();
       start();
-    }, undefined, onError);
+    }, undefined, () => { if (!disposed) onError(); });
 
     if (active.current) start();
     return () => {
@@ -158,7 +158,8 @@ export default function AthleteScene({ athlete, visible, onReady, onError }: {
       (shadow.material as THREE.Material).dispose();
       shadowTexture.dispose();
       renderer.dispose();
-      renderer.forceContextLoss();
+      // StrictMode replays this effect on the same canvas. Losing its context
+      // here makes the replacement renderer fail before it can initialize.
     };
   // The renderer's lifetime is the mounted model, not changes to intersection or callback identities.
   // eslint-disable-next-line react-hooks/exhaustive-deps
