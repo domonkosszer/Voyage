@@ -1,9 +1,10 @@
 import Link from "next/link";
 import "../voyage-motion.css";
+import "../voyage-track-pool.css";
 import { HeroScroll } from "../../components/visuals/HeroScroll";
-import { PaceTrack } from "../../components/visuals/PaceTrack";
 import { AthleteModel } from "../../components/visuals/AthleteModel";
 import { CampaignMotion } from "../../components/visuals/CampaignMotion";
+import { TrackPoolScene } from "../../components/visuals/TrackPoolScene";
 
 const runnerLines = ["THERE IS", "MORE TO", "FIND OUT."];
 
@@ -44,14 +45,25 @@ export default function HomePage() {
             <AthleteModel athlete="cyclist" />
           </div>
         </div>
-        <PaceTrack />
       </section>
-      <section className="voyage-paths" aria-label="Explore Voyage">
-        <div className="voyage-section-index"><span>GO FURTHER / 003</span><span>THE WORK CONTINUES</span></div>
-        <div className="voyage-paths__grid">
-          <Link href="/in-progress" className="voyage-path"><span>01 / FOLLOW THE WORK</span><strong>In Progress</strong><p>Training, ideas, and the standards behind every decision.</p></Link>
-          <Link href="/blog" className="voyage-path"><span>02 / READ THE THINKING</span><strong>Blog</strong><p>On ambition, discipline, and what it takes to keep evolving.</p></Link>
-          <Link href="/collection/drop-01" className="voyage-path"><span>03 / THE COLLECTION</span><strong>Collection</strong><p>Considered pieces for those who expect more of themselves.</p></Link>
+      <TrackPoolScene />
+      <section className="voyage-finale" aria-label="Explore Voyage">
+        <div className="voyage-portal-list">
+          <Link href="/in-progress" className="voyage-portal">
+            <span className="voyage-portal__index">01</span>
+            <strong>In Progress</strong>
+            <p>Training, ideas, and the standards behind every decision.</p>
+          </Link>
+          <Link href="/blog" className="voyage-portal">
+            <span className="voyage-portal__index">02</span>
+            <strong>Blog</strong>
+            <p>On ambition, discipline, and what it takes to keep evolving.</p>
+          </Link>
+          <Link href="/collection/drop-01" className="voyage-portal">
+            <span className="voyage-portal__index">03</span>
+            <strong>Collection</strong>
+            <p>Considered pieces for those who expect more of themselves.</p>
+          </Link>
         </div>
       </section>
       <footer className="voyage-footer"><span>FOR THE FEW.</span><span>© VOYAGE SPORTS CLUB</span></footer>
